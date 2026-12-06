@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en-GB" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Page not found | Captience</title>
+  <meta name="robots" content="noindex">
+  <!-- GitHub Pages serves this page at whatever address was missing, at any
+       depth (e.g. /captience-site/a/b/c), so relative paths would break here.
+       This sets the base to the site's folder before anything loads.
+       If the site moves to its own domain (served from /), it falls back to "/". -->
+  <script>
+    (function () {
+      var root = '/captience-site/';
+      var base = document.createElement('base');
+      base.href = location.pathname.indexOf(root) === 0 ? root : '/';
+      document.head.appendChild(base);
+    })();
+  </script>
+  <meta name="theme-color" content="#172964">
+  <link rel="icon" href="favicon.ico" sizes="32x32">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <script>
+    /* js class for progressive enhancement; no-avenir when Avenir Next isn't installed,
+       so the Nunito Sans fallback can use a heavier weight to match it. */
+    (function (root) {
+      root.classList.replace('no-js', 'js');
+      try {
+        var ctx = document.createElement('canvas').getContext('2d');
+        var width = function (family) { ctx.font = '72px ' + family; return ctx.measureText('AI-native content mm').width; };
+        if (width('"Avenir Next", monospace') === width('monospace')) root.classList.add('no-avenir');
+      } catch (e) {}
+    })(document.documentElement);
+  </script>
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="js/config.js" defer></script>
+  <script src="js/main.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <!-- Fixed page background: gradient + decorative grids and chart lines -->
+  <div class="backdrop" aria-hidden="true">
+    <svg class="backdrop__deco backdrop__deco--tr" width="420" height="400" viewBox="0 0 420 400" focusable="false">
+      <defs>
+        <pattern id="grid-tr" width="24" height="24" patternUnits="userSpaceOnUse">
+          <path d="M24 0H0V24" fill="none" stroke="currentColor" stroke-width="1"/>
+        </pattern>
+        <radialGradient id="fade-tr" cx="420" cy="90" r="400" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stop-color="#fff"/>
+          <stop offset="0.55" stop-color="#fff" stop-opacity="0.7"/>
+          <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+        </radialGradient>
+        <mask id="mask-tr" maskUnits="userSpaceOnUse" x="0" y="0" width="420" height="400">
+          <rect width="420" height="400" fill="url(#fade-tr)"/>
+        </mask>
+      </defs>
+      <g mask="url(#mask-tr)">
+        <g class="deco-grid">
+          <rect x="83" y="95" width="337" height="212" fill="url(#grid-tr)"/>
+          <rect x="40" y="130" width="380" height="240" fill="url(#grid-tr)" transform="translate(-5 -5)"/>
+          <rect class="deco-panel" x="83" y="95" width="337" height="212"/>
+          <rect class="deco-panel" x="35" y="125" width="385" height="245"/>
+        </g>
+        <polyline class="deco-line" points="140,345 189,271 234,283 287,207 333,235 385,178 420,185"/>
+        <polyline class="deco-line" points="107,317 143,328 215,223 255,234 302,165 343,191 390,139 420,145"/>
+        <g class="deco-dots">
+          <circle cx="189" cy="271" r="1.8"/><circle cx="234" cy="283" r="1.8"/><circle cx="287" cy="207" r="1.8"/>
+          <circle cx="333" cy="235" r="1.8"/><circle cx="385" cy="178" r="1.8"/>
+          <circle cx="215" cy="223" r="1.8"/><circle cx="255" cy="234" r="1.8"/><circle cx="302" cy="165" r="1.8"/>
+          <circle cx="343" cy="191" r="1.8"/><circle cx="390" cy="139" r="1.8"/>
+        </g>
+        <path class="deco-plus" d="M390 119h10M395 114v10M390 153h10M395 148v10M343 168h10M348 163v10M343 201h10M348 196v10"/>
+      </g>
+    </svg>
+
+    <svg class="backdrop__deco backdrop__deco--bl" width="380" height="358" viewBox="0 0 380 358" focusable="false">
+      <defs>
+        <pattern id="grid-bl" width="24" height="24" patternUnits="userSpaceOnUse">
+          <path d="M24 0H0V24" fill="none" stroke="currentColor" stroke-width="1"/>
+        </pattern>
+        <radialGradient id="fade-bl" cx="0" cy="280" r="400" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stop-color="#fff"/>
+          <stop offset="0.5" stop-color="#fff" stop-opacity="0.7"/>
+          <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+        </radialGradient>
+        <mask id="mask-bl" maskUnits="userSpaceOnUse" x="0" y="0" width="380" height="358">
+          <rect width="380" height="358" fill="url(#fade-bl)"/>
+        </mask>
+      </defs>
+      <g mask="url(#mask-bl)">
+        <g class="deco-grid">
+          <rect x="0" y="11" width="367" height="347" fill="url(#grid-bl)"/>
+          <rect x="0" y="155" width="287" height="203" fill="url(#grid-bl)" transform="translate(0 -7)"/>
+          <rect class="deco-panel" x="0" y="11" width="367" height="347"/>
+          <rect class="deco-panel" x="0" y="148" width="287" height="210"/>
+        </g>
+        <polyline class="deco-line" points="0,69 33,61 84,120 128,91 179,169 223,157 267,215 303,201 340,225"/>
+        <polyline class="deco-line" points="0,200 25,194 66,240 101,217 141,278 175,269 214,326 252,314 290,358"/>
+        <g class="deco-dots">
+          <circle cx="33" cy="61" r="1.8"/><circle cx="84" cy="120" r="1.8"/><circle cx="128" cy="91" r="1.8"/>
+          <circle cx="179" cy="169" r="1.8"/><circle cx="223" cy="157" r="1.8"/>
+          <circle cx="25" cy="194" r="1.8"/><circle cx="66" cy="240" r="1.8"/><circle cx="101" cy="217" r="1.8"/>
+          <circle cx="141" cy="278" r="1.8"/><circle cx="175" cy="269" r="1.8"/><circle cx="214" cy="326" r="1.8"/>
+        </g>
+        <path class="deco-plus" d="M19 37h10M24 32v10M67 85h10M72 80v10M19 180h10M24 175v10M67 228h10M72 223v10"/>
+      </g>
+    </svg>
+  </div>
+
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a class="site-header__brand" href="index.html">
+        <img src="assets/Captience-05-symbol.svg" alt="Captience home" width="70" height="21">
+      </a>
+    </div>
+  </header>
+
+  <!-- Shown by GitHub Pages for any address that doesn't exist -->
+  <main id="main" tabindex="-1">
+    <section class="section page-placeholder" aria-labelledby="notfound-title">
+      <div class="container page-placeholder__inner">
+        <h1 id="notfound-title" class="section__title reveal">Page not found</h1>
+        <a class="btn btn--ghost page-placeholder__back reveal" href="index.html">
+          <span>Back to home</span>
+          <svg class="btn__icon" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+            <path d="M12.5 8h-9M7.5 4L3.5 8l4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <p class="site-footer__copy">Captience © 2026</p>
+      <ul class="site-footer__links">
+        <li>
+          <a class="site-footer__icon" data-link="linkedin" href="#" target="_blank" rel="noopener" aria-label="LinkedIn">
+            <svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path fill="currentColor" d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 1 1 0-4.125 2.062 2.062 0 0 1 0 4.125zM7.119 20.452H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/>
+            </svg>
+          </a>
+        </li>
+        <li>
+          <a class="site-footer__icon" data-link="x" href="#" target="_blank" rel="noopener" aria-label="X">
+            <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path fill="currentColor" d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/>
+            </svg>
+          </a>
+        </li>
+        <li><a class="site-footer__link" href="index.html#contact">Contact</a></li>
+      </ul>
+    </div>
+  </footer>
+</body>
+</html>

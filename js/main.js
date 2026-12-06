@@ -46,6 +46,18 @@ const SECTION_ORDER = ['home', 'what-we-do', 'industry-potential', 'contact'];
     navLinks.set(section.id, a);
   });
 
+  /* ---- Skip link ------------------------------------------------------ */
+  // Focus <main> directly rather than following href="#main", which would
+  // leave the page on 404.html (its <base> points "#main" at the home page).
+  const skipLink = document.querySelector('.skip-link');
+  if (skipLink && main) {
+    skipLink.addEventListener('click', (e) => {
+      e.preventDefault();
+      main.focus();
+      main.scrollIntoView({ block: 'start' });
+    });
+  }
+
   const config = window.CAPTIENCE_CONFIG || {};
 
   /* ---- Links from config.js ------------------------------------------- */

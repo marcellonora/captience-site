@@ -4,6 +4,14 @@ Single-page marketing site for Captience (AI-native content monetisation for cre
 Plain HTML, CSS and JavaScript: no framework, no bundler, no build step, no npm dependencies at runtime.
 It must work when opened from any static host as-is.
 
+## Hosting: GitHub Pages subfolder
+
+Served from **https://marcellonora.github.io/captience-site/**, i.e. under `/captience-site/`, not the domain root.
+- Every local path (links, scripts, stylesheets, fonts, images, `config.js` URLs) is **relative**: `css/styles.css`, `privacy.html`, `../assets/fonts/…` in CSS. Never start a local path with `/`.
+- Exceptions that must be full URLs: `og:url`, `og:image`, `twitter:image` and `<link rel="canonical">` in `index.html` (update them if the site moves to its own domain).
+- `404.html` is shown by GitHub Pages at any missing address, at any depth, so relative paths can't work there on their own: an inline script in its `<head>` adds `<base href="/captience-site/">` (or `/` when not under that folder) before anything loads. Its skip link is handled in `main.js` so it doesn't follow the base to the home page.
+- To test locally, serve the **parent** folder and open `/captience-site/`, with missing paths answered by `404.html`.
+
 ## Sources of truth
 
 | What | Where | Rule |
@@ -48,6 +56,7 @@ assets/fonts/           self-hosted Nunito Sans (woff2) + OFL.txt
 assets/icons/           inline-able SVG icons (arrows, service icons, social)
 assets/…                existing logos and skool images (don't rename)
 privacy.html            placeholder page; loads the same CSS/JS (main.js skips the one-page parts when there's no nav)
+404.html                "Page not found" page for GitHub Pages; same chrome, plus a <base> (see Hosting)
 favicon.ico, assets/favicon.svg, assets/apple-touch-icon.png   symbol on the brand gradient
 assets/og-image.png     1200×630 share image: wordmark on the brand gradient
 reference/              design screenshots, not served/linked from the page
@@ -181,7 +190,6 @@ The screenshots are 2160×1320. The proportions fit a 1440-wide viewport at 1.5�
 - Turnstile site key (`turnstileSiteKey` placeholder); add the live domain and `localhost` to the widget's hostnames in Cloudflare
 - Privacy policy text: `privacy.html` is a placeholder ("Privacy policy coming soon") in the site's style; `links.privacy` points to it
 - LinkedIn and X profile URLs
-- Live domain: then make `og:image` / `twitter:image` absolute and add `og:url` (see the TODO in `<head>`)
 
 ## Quality bar
 
