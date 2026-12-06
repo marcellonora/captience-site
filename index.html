@@ -6,6 +6,30 @@
   <title>Captience | AI-native content monetisation for creators</title>
   <meta name="description" content="We help creators start and manage a new source of income, for no upfront cost. You bring the content, we build the offer, handle sales and support your customers after launch.">
   <meta name="theme-color" content="#172964">
+
+  <link rel="icon" href="favicon.ico" sizes="32x32">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+
+  <!-- Social sharing previews.
+       TODO: once the site has its domain, make og:image and twitter:image absolute
+       (https://your-domain/assets/og-image.png) and add <meta property="og:url">.
+       Facebook and LinkedIn ignore relative image URLs. -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Captience">
+  <meta property="og:locale" content="en_GB">
+  <meta property="og:title" content="Captience | AI-native content monetisation for creators">
+  <meta property="og:description" content="We help creators start and manage a new source of income, for no upfront cost. You bring the content, we build the offer, handle sales and support your customers after launch.">
+  <meta property="og:image" content="assets/og-image.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The Captience wordmark in white on a deep blue gradient">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Captience | AI-native content monetisation for creators">
+  <meta name="twitter:description" content="We help creators start and manage a new source of income, for no upfront cost. You bring the content, we build the offer, handle sales and support your customers after launch.">
+  <meta name="twitter:image" content="assets/og-image.png">
+  <meta name="twitter:image:alt" content="The Captience wordmark in white on a deep blue gradient">
   <script>
     /* js class for progressive enhancement; no-avenir when Avenir Next isn't installed,
        so the Nunito Sans fallback can use a heavier weight to match it. */
@@ -97,7 +121,7 @@
   <header class="site-header">
     <div class="container site-header__inner">
       <a class="site-header__brand" href="#home">
-        <img src="assets/Captience-05-symbol.svg" alt="Captience" width="70" height="21">
+        <img src="assets/Captience-05-symbol.svg" alt="Captience home" width="70" height="21">
       </a>
       <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Menu" hidden>
         <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true" focusable="false">
@@ -113,10 +137,10 @@
   </header>
 
   <!-- Keep this source order in sync with SECTION_ORDER in js/main.js (the array is authoritative) -->
-  <main id="main">
+  <main id="main" tabindex="-1">
     <section id="home" class="section hero" data-nav-label="Home" aria-labelledby="home-title">
       <div class="container hero__inner">
-        <img class="hero__wordmark reveal" style="--reveal-delay: 0ms" src="assets/Captience-05-wordmark.svg" alt="captience" width="223" height="50">
+        <img class="hero__wordmark reveal" style="--reveal-delay: 0ms" src="assets/Captience-05-wordmark.svg" alt="Captience" width="223" height="50">
         <h1 id="home-title" class="hero__title reveal" style="--reveal-delay: 80ms">AI-native content monetisation</h1>
         <p class="hero__sub reveal" style="--reveal-delay: 160ms">We help creators start and manage a new source of income, for no upfront cost*</p>
         <p class="hero__body reveal" style="--reveal-delay: 220ms">You bring the content, we build the offer, handle sales and support your customers after launch.</p>
@@ -313,7 +337,7 @@
                          data-msg-required="Please tick the box to agree to be contacted.">
                   <p class="consent__text">
                     <label for="cf-consent">I agree to be contacted about my enquiry.</label>
-                    <a data-link="privacy" href="/privacy.html" target="_blank" rel="noopener">Privacy Policy</a>
+                    <a data-link="privacy" href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a>
                   </p>
                 </div>
                 <p class="field__error" id="cf-consent-error" hidden></p>

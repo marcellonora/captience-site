@@ -47,6 +47,9 @@ js/main.js              SECTION_ORDER, nav build, scroll-spy, reveal-on-scroll, 
 assets/fonts/           self-hosted Nunito Sans (woff2) + OFL.txt
 assets/icons/           inline-able SVG icons (arrows, service icons, social)
 assets/…                existing logos and skool images (don't rename)
+privacy.html            placeholder page; loads the same CSS/JS (main.js skips the one-page parts when there's no nav)
+favicon.ico, assets/favicon.svg, assets/apple-touch-icon.png   symbol on the brand gradient
+assets/og-image.png     1200×630 share image: wordmark on the brand gradient
 reference/              design screenshots, not served/linked from the page
 ```
 
@@ -176,15 +179,16 @@ The screenshots are 2160×1320. The proportions fit a 1440-wide viewport at 1.5�
 - Calendly scheduling URL (`calendlyUrl` placeholder)
 - Formspree endpoint (`formspreeEndpoint` placeholder); Turnstile secret key entered in Formspree
 - Turnstile site key (`turnstileSiteKey` placeholder); add the live domain and `localhost` to the widget's hostnames in Cloudflare
-- Privacy Policy URL
+- Privacy policy text: `privacy.html` is a placeholder ("Privacy policy coming soon") in the site's style; `links.privacy` points to it
 - LinkedIn and X profile URLs
-- Favicon (the symbol SVG is a likely candidate) and page `<title>` / meta description: not in copy.md
+- Live domain: then make `og:image` / `twitter:image` absolute and add `og:url` (see the TODO in `<head>`)
 
 ## Quality bar
 
 - Semantic HTML: one `<h1>` (the hero tagline), `<header>`, `<nav>`, `<main>`, `<section>`, `<footer>`. The wordmark SVG gets `alt="captience"`; the header symbol links to `#home` with an accessible name.
 - WCAG AA contrast. All tokens above pass on the surfaces they're used on; re-check any new pairing.
 - Visible keyboard focus styles. Everything works by keyboard. Respect `prefers-reduced-motion`.
-- Images get `width`/`height` attributes (534×284) and `loading="lazy"` below the fold.
+- Images get `width`/`height` attributes (534×284) and `loading="lazy"` below the fold. Community images use `imageAlt` from config (what the banner shows; the name is already the card title).
+- "Skip to content" is the first focusable element; `<main tabindex="-1">` receives focus. Every interactive element has a visible focus style (2px `--color-nav-indicator` outline; inputs get a 2px ring in the same colour).
 - No external requests except Calendly (assets.calendly.com, calendly.com), Cloudflare Turnstile (challenges.cloudflare.com) and Formspree (formspree.io), each only when configured.
 - To verify, open `index.html` in a browser at 1440×880 and compare each section side by side with its screenshot. Also check 768px and 375px widths.

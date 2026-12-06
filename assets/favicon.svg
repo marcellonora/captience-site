@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <title>Captience</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#152660"/>
+      <stop offset="0.52" stop-color="#1F398B"/>
+      <stop offset="1" stop-color="#2A48A7"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#bg)"/>
+  <!-- Captience three-square symbol (assets/Captience-05-symbol.svg), scaled to 48px wide and centred -->
+  <path transform="translate(8 24.73) scale(0.121212)" fill="#FFFFFF" d="M40.00 0.00 L120.00 0.00 L120.00 120.00 L0.00 120.00 L0.00 40.00 Z M138.00 0.00 L258.00 0.00 L258.00 120.00 L138.00 120.00 Z M276.00 0.00 L396.00 0.00 L396.00 80.00 L356.00 120.00 L276.00 120.00 Z"/>
+</svg>

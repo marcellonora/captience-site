@@ -8,7 +8,7 @@ window.CAPTIENCE_CONFIG = {
   links: {
     linkedin: 'https://www.linkedin.com/', // TODO: replace with the Captience LinkedIn page
     x: 'https://x.com/',                   // TODO: replace with the Captience X profile
-    privacy: '/privacy.html'               // TODO: page doesn't exist yet
+    privacy: 'privacy.html'                // placeholder page; relative so it also works when hosted in a subfolder
   },
 
   /* Contact section services. Anything still starting with "REPLACE_WITH_"
@@ -37,30 +37,36 @@ window.CAPTIENCE_CONFIG = {
        number (Skool's "27.9k" is 27900). It's displayed the way Skool shows it
        (989, 27.9k, 2k, 8.4k).
      - monthlyPrice: listed price in US dollars per month.
+     - imageAlt: what the banner image shows, for screen readers (the name is
+       already read out from the card title, so don't just repeat it).
      Theoretical monthly revenue is calculated in main.js as
      members × monthlyPrice, so never type it in here. */
   communities: [
     {
       name: 'Blue-Collar Biz Accelerator',
       image: 'assets/skool/blue-collar.png',
+      imageAlt: 'Blue Collar Business Accelerator logo: stars-and-stripes lettering with a rising arrow on black',
       members: 989,
       monthlyPrice: 1597
     },
     {
       name: 'The Stronger Human Movement',
       image: 'assets/skool/stronger-human.png',
+      imageAlt: 'Banner reading "Move like an athlete in 30 days with Rope Flow" beside a man training with ropes',
       members: 27900,
       monthlyPrice: 7
     },
     {
       name: 'The Lady Change',
       image: 'assets/skool/lady-change.png',
+      imageAlt: 'The Lady Change logo on pink beside a smiling woman in workout clothes',
       members: 2000,
       monthlyPrice: 37
     },
     {
       name: 'Health IS Looks',
       image: 'assets/skool/health-is-looks.png',
+      imageAlt: 'Health IS Looks banner with before-and-after face photos and the line "Improve your Looks by fixing your Health"',
       members: 8400,
       monthlyPrice: 39
     }

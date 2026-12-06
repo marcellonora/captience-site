@@ -5,6 +5,9 @@
  * placed in <main> and the header nav is built from it. To swap sections, edit
  * this array and nothing else. Each id must match a <section id> in index.html
  * that carries a data-nav-label.
+ *
+ * Other pages (privacy.html) load this file too: they have no sections or nav,
+ * so those parts are skipped and only shared behaviour (links, reveal) runs.
  */
 const SECTION_ORDER = ['home', 'what-we-do', 'industry-potential', 'contact'];
 
@@ -15,11 +18,12 @@ const SECTION_ORDER = ['home', 'what-we-do', 'industry-potential', 'contact'];
   const main = document.getElementById('main');
   const header = document.querySelector('.site-header');
   const nav = document.getElementById('site-nav');
-  const navList = nav.querySelector('.site-nav__list');
+  const navList = nav && nav.querySelector('.site-nav__list');
   const navToggle = document.querySelector('.nav-toggle');
+  const isOnePager = Boolean(navList);
 
   /* ---- Sections: order + nav ------------------------------------------ */
-  const sections = SECTION_ORDER
+  const sections = !isOnePager ? [] : SECTION_ORDER
     .map((id) => {
       const el = document.getElementById(id);
       if (!el) console.warn(`SECTION_ORDER: no <section id="${id}"> in index.html`);
@@ -78,7 +82,7 @@ const SECTION_ORDER = ['home', 'what-we-do', 'industry-potential', 'contact'];
 
       const img = card.querySelector('.community__image');
       img.src = community.image;
-      img.alt = community.name;
+      img.alt = community.imageAlt || community.name;
       card.querySelector('.community__name').textContent = community.name;
       card.querySelector('[data-field="members"]').textContent = formatMembers(community.members);
       card.querySelector('[data-field="price"]').textContent = `${usd.format(community.monthlyPrice)}/month`;
@@ -347,30 +351,32 @@ const SECTION_ORDER = ['home', 'what-we-do', 'industry-potential', 'contact'];
   }
 
   /* ---- Mobile menu ---------------------------------------------------- */
-  const mobileQuery = window.matchMedia('(max-width: 760px)');
+  if (isOnePager && navToggle) {
+    const mobileQuery = window.matchMedia('(max-width: 760px)');
 
-  function setMenu(open) {
-    navToggle.setAttribute('aria-expanded', String(open));
-    nav.classList.toggle('is-open', open);
+    const setMenu = (open) => {
+      navToggle.setAttribute('aria-expanded', String(open));
+      nav.classList.toggle('is-open', open);
+    };
+
+    navToggle.hidden = false;
+    navToggle.addEventListener('click', () => {
+      setMenu(navToggle.getAttribute('aria-expanded') !== 'true');
+    });
+    nav.addEventListener('click', (e) => {
+      if (e.target.closest('a')) setMenu(false);
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && nav.classList.contains('is-open')) {
+        setMenu(false);
+        navToggle.focus();
+      }
+    });
+    document.addEventListener('click', (e) => {
+      if (nav.classList.contains('is-open') && !header.contains(e.target)) setMenu(false);
+    });
+    mobileQuery.addEventListener('change', () => setMenu(false));
   }
-
-  navToggle.hidden = false;
-  navToggle.addEventListener('click', () => {
-    setMenu(navToggle.getAttribute('aria-expanded') !== 'true');
-  });
-  nav.addEventListener('click', (e) => {
-    if (e.target.closest('a')) setMenu(false);
-  });
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && nav.classList.contains('is-open')) {
-      setMenu(false);
-      navToggle.focus();
-    }
-  });
-  document.addEventListener('click', (e) => {
-    if (nav.classList.contains('is-open') && !header.contains(e.target)) setMenu(false);
-  });
-  mobileQuery.addEventListener('change', () => setMenu(false));
 
   /* ---- Active nav item (scroll-spy) ----------------------------------- */
   // A section is current once its top passes a line ~35% down the visible
@@ -412,9 +418,11 @@ const SECTION_ORDER = ['home', 'what-we-do', 'industry-potential', 'contact'];
     });
   }
 
-  window.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('resize', onScroll);
-  updateCurrent();
+  if (sections.length) {
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    updateCurrent();
+  }
 
   /* ---- Reveal on scroll ----------------------------------------------- */
   // Elements that come into view together (a heading and its cards, a row
