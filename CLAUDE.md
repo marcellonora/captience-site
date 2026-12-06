@@ -4,12 +4,13 @@ Single-page marketing site for Captience (AI-native content monetisation for cre
 Plain HTML, CSS and JavaScript: no framework, no bundler, no build step, no npm dependencies at runtime.
 It must work when opened from any static host as-is.
 
-## Hosting: GitHub Pages subfolder
+## Hosting: GitHub Pages, custom domain
 
-Served from **https://marcellonora.github.io/captience-site/**, i.e. under `/captience-site/`, not the domain root.
+Served by GitHub Pages from `main` (repo root) at **https://joincaptience.com/** (the `CNAME` file at the repo root holds the domain; GitHub redirects `marcellonora.github.io/captience-site/` there). It also has to keep working under a subfolder (the github.io address, local tests), so:
 - Every local path (links, scripts, stylesheets, fonts, images, `config.js` URLs) is **relative**: `css/styles.css`, `privacy.html`, `../assets/fonts/…` in CSS. Never start a local path with `/`.
-- Exceptions that must be full URLs: `og:url`, `og:image`, `twitter:image` and `<link rel="canonical">` in `index.html` (update them if the site moves to its own domain).
-- `404.html` is shown by GitHub Pages at any missing address, at any depth, so relative paths can't work there on their own: an inline script in its `<head>` adds `<base href="/captience-site/">` (or `/` when not under that folder) before anything loads. Its skip link is handled in `main.js` so it doesn't follow the base to the home page.
+- Exceptions that must be full URLs: `og:url`, `og:image`, `twitter:image` and `<link rel="canonical">` in `index.html`, and the canonical link in `privacy.html`. They use `https://joincaptience.com/`.
+- `404.html` is shown by GitHub Pages at any missing address, at any depth, so relative paths can't work there on their own: an inline script in its `<head>` adds `<base href="/captience-site/">` when the path is under that folder, and `<base href="/">` otherwise (the custom domain). Its skip link is handled in `main.js` so it doesn't follow the base to the home page.
+- Don't remove or rename `CNAME`: without it GitHub drops the custom domain.
 - To test locally, serve the **parent** folder and open `/captience-site/`, with missing paths answered by `404.html`.
 
 ## Sources of truth
@@ -191,7 +192,8 @@ The screenshots are 2160×1320. The proportions fit a 1440-wide viewport at 1.5�
 
 ## Still to confirm (don't invent these: leave a clearly marked `TODO` placeholder)
 
-- Turnstile secret key entered in Formspree (form settings → CAPTCHA → Cloudflare Turnstile), and `marcellonora.github.io` in the widget's hostnames in Cloudflare
+- Turnstile secret key entered in Formspree (form settings → CAPTCHA → Cloudflare Turnstile), and `joincaptience.com` (plus `www.joincaptience.com`) in the widget's hostnames in Cloudflare
+- DNS for `joincaptience.com` pointing at GitHub Pages; then turn on "Enforce HTTPS" once GitHub has issued the certificate
 
 ## Quality bar
 

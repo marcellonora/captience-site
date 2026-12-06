@@ -25,7 +25,8 @@ window.CAPTIENCE_CONFIG = {
     formspreeEndpoint: 'https://formspree.io/f/myejylol',
 
     // Cloudflare Turnstile SITE key (public, safe to publish). The widget only
-    // works on hostnames listed for it in Cloudflare: marcellonora.github.io,
+    // works on hostnames listed for it in Cloudflare: joincaptience.com (and
+    // www.joincaptience.com), marcellonora.github.io,
     // plus 'localhost' / '127.0.0.1' for local testing. For a quick local try,
     // Cloudflare's always-pass test key is '1x00000000000000000000AA'.
     turnstileSiteKey: '0x4AAAAAAGjG5sIOQaOFULZL'
