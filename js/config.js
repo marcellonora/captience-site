@@ -6,30 +6,29 @@ window.CAPTIENCE_CONFIG = {
   /* Applied by main.js to any element with a matching data-link attribute,
      e.g. <a data-link="linkedin">. */
   links: {
-    linkedin: 'https://www.linkedin.com/', // TODO: replace with the Captience LinkedIn page
-    x: 'https://x.com/',                   // TODO: replace with the Captience X profile
+    linkedin: 'https://www.linkedin.com/company/captience/',
+    x: 'https://x.com/joincaptience',
     privacy: 'privacy.html'                // placeholder page; relative so it also works when hosted in a subfolder
   },
 
-  /* Contact section services. Anything still starting with "REPLACE_WITH_"
-     counts as not configured: that card then shows a "not configured yet"
-     note instead of loading the widget.
+  /* Contact section services. If a value is removed or invalid, that widget
+     is simply left out (and a warning is logged in the browser console).
 
      NEVER put a secret key here. This file is public. The Turnstile SECRET key
      belongs only in the Formspree dashboard (form settings → CAPTCHA →
      Cloudflare Turnstile), where Formspree uses it to verify each submission. */
   contact: {
-    // TODO: your Calendly event link, e.g. 'https://calendly.com/your-name/30min'
-    calendlyUrl: 'REPLACE_WITH_CALENDLY_URL',
+    // Calendly event link (an https://calendly.com/… URL)
+    calendlyUrl: 'https://calendly.com/contact-joincaptience/30min',
 
-    // TODO: your Formspree form endpoint, e.g. 'https://formspree.io/f/abcdwxyz'
-    formspreeEndpoint: 'REPLACE_WITH_FORMSPREE_ENDPOINT',
+    // Formspree form endpoint (https://formspree.io/f/<form id>)
+    formspreeEndpoint: 'https://formspree.io/f/myejylol',
 
-    // TODO: your Cloudflare Turnstile SITE key (public, safe to publish).
-    // Add your domain (and 'localhost' for local testing) to the widget's
-    // hostnames in Cloudflare. Cloudflare's always-pass test site key
-    // '1x00000000000000000000AA' works anywhere for trying the form out.
-    turnstileSiteKey: 'REPLACE_WITH_TURNSTILE_SITE_KEY'
+    // Cloudflare Turnstile SITE key (public, safe to publish). The widget only
+    // works on hostnames listed for it in Cloudflare: marcellonora.github.io,
+    // plus 'localhost' / '127.0.0.1' for local testing. For a quick local try,
+    // Cloudflare's always-pass test key is '1x00000000000000000000AA'.
+    turnstileSiteKey: '0x4AAAAAAGjG5sIOQaOFULZL'
   },
 
   /* Industry potential cards, in display order.

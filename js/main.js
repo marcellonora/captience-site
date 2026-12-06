@@ -109,7 +109,7 @@ const SECTION_ORDER = ['home', 'what-we-do', 'industry-potential', 'contact'];
   /* ---- Contact: config ------------------------------------------------ */
   const contactConfig = config.contact || {};
 
-  // A value counts as configured once it no longer starts with REPLACE_WITH_.
+  // An empty or leftover placeholder value counts as not set: that widget is left out.
   function configuredValue(value) {
     if (typeof value !== 'string') return null;
     const trimmed = value.trim();
@@ -141,8 +141,8 @@ const SECTION_ORDER = ['home', 'what-we-do', 'industry-potential', 'contact'];
     console.warn('config.js: turnstileSiteKey is unusually long. Check it is the public SITE key, not the secret key.');
   }
 
-  function showNote(name, attribute = 'data-config-note') {
-    const note = document.querySelector(`[${attribute}="${name}"]`);
+  function showLoadError(name) {
+    const note = document.querySelector(`[data-load-error="${name}"]`);
     if (note) note.hidden = false;
   }
 
@@ -178,7 +178,7 @@ const SECTION_ORDER = ['home', 'what-we-do', 'industry-potential', 'contact'];
   if (bookingEl) {
     if (!calendlyUrl) {
       bookingEl.hidden = true;
-      showNote('calendly');
+      console.warn('config.js: calendlyUrl is not set, so the booking calendar is hidden.');
     } else {
       // Colours match the design tokens (Calendly applies them on paid plans only).
       const embedUrl = new URL(calendlyUrl.href);
@@ -199,7 +199,7 @@ const SECTION_ORDER = ['home', 'what-we-do', 'industry-potential', 'contact'];
           .then(() => window.Calendly.initInlineWidget({ url: embedUrl.href, parentElement: bookingEl }))
           .catch(() => {
             bookingEl.hidden = true;
-            showNote('calendly', 'data-load-error');
+            showLoadError('calendly');
           });
       });
     }
@@ -215,15 +215,14 @@ const SECTION_ORDER = ['home', 'what-we-do', 'industry-potential', 'contact'];
     const captcha = form.querySelector('.captcha');
     const captchaWidget = captcha.querySelector('[data-turnstile]');
     const captchaError = captcha.querySelector('.field__error');
-    const formspreeNote = document.querySelector('[data-config-note="formspree"]');
 
     const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
     let attempted = false;
     let captchaToken = null;
     let turnstileWidgetId = null;
 
-    if (!formspreeUrl) showNote('formspree');
-    else form.action = formspreeUrl.href;
+    if (formspreeUrl) form.action = formspreeUrl.href;
+    else console.warn('config.js: formspreeEndpoint is not set, so the form cannot send.');
 
     /* Turnstile */
     function setCaptchaError(message) {
@@ -233,7 +232,7 @@ const SECTION_ORDER = ['home', 'what-we-do', 'industry-potential', 'contact'];
 
     if (!turnstileKey) {
       captchaWidget.hidden = true;
-      showNote('turnstile');
+      console.warn('config.js: turnstileSiteKey is not set, so the form has no captcha.');
     } else {
       whenNear(form, () => {
         window.captienceTurnstileReady = () => {
@@ -319,7 +318,7 @@ const SECTION_ORDER = ['home', 'what-we-do', 'industry-potential', 'contact'];
         return;
       }
       if (!formspreeUrl) {
-        setStatus('error', formspreeNote ? formspreeNote.textContent : '');
+        setStatus('error', status.dataset.msgError);
         status.focus();
         return;
       }

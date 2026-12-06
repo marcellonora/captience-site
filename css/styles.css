@@ -661,7 +661,7 @@ main:focus { outline: none; }
   letter-spacing: -0.02em;
 }
 
-/* "Not configured yet" / load-failure notes */
+/* Load-failure notes (e.g. Calendly blocked or offline) */
 .config-note {
   margin-top: 21px;
   padding: 12px 14px;
@@ -680,7 +680,6 @@ main:focus { outline: none; }
   min-height: 160px;
   text-align: center;
 }
-.config-note--compact { margin-top: 0; }
 .config-note[hidden] { display: none; }
 
 /* Calendly */
@@ -867,13 +866,25 @@ main:focus { outline: none; }
 }
 
 .site-footer__inner {
-  min-height: 68px;
+  min-height: 84px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 16px 32px;
-  padding-block: 14px;
+  gap: 14px 32px;
+  padding-block: 20px;
+}
+
+.site-footer__brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.site-footer__logo {
+  display: block;
+  width: 46px;
+  height: auto;
 }
 
 .site-footer__copy {
@@ -884,7 +895,8 @@ main:focus { outline: none; }
 .site-footer__links {
   display: flex;
   align-items: center;
-  gap: 37px;
+  flex-wrap: wrap;
+  gap: 8px 37px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -900,12 +912,25 @@ main:focus { outline: none; }
   transition: color 0.2s ease;
 }
 .site-footer__link { font-size: 14px; }
-.site-footer__links li:last-child { margin-left: 8px; }
+.site-footer__text-start { margin-left: 8px; } /* a little more room between the icons and the text links */
 .site-footer__icon:hover,
 .site-footer__link:hover { color: var(--color-nav-indicator); }
+.site-footer__link[aria-current="page"] {
+  text-decoration: underline;
+  text-decoration-color: var(--color-nav-indicator);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
 
-@media (max-width: 480px) {
-  .site-footer__links { gap: 28px; }
+/* Phones: logo + copyright on one row, links on the next */
+@media (max-width: 600px) {
+  .site-footer__inner {
+    flex-direction: column;
+    align-items: flex-start;
+    padding-block: 22px 20px;
+  }
+  .site-footer__links { gap: 8px 26px; }
+  .site-footer__text-start { margin-left: 4px; }
 }
 
 /* 11. Reveal motion ------------------------------------------------------- */

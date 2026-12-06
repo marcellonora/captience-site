@@ -48,7 +48,7 @@ In-page buttons from `copy.md`: Learn more → `#what-we-do`, Book a call → `#
 ```
 index.html
 css/styles.css          tokens at the top in :root, then base, layout, components
-js/config.js            every external/placeholder URL (LinkedIn, X, privacy page), applied to [data-link] elements;
+js/config.js            every external URL (LinkedIn, X, privacy page), applied to [data-link] elements;
                         the contact services (Calendly URL, Formspree endpoint, Turnstile SITE key);
                         and the Industry potential card data (communities array)
 js/main.js              SECTION_ORDER, nav build, scroll-spy, reveal-on-scroll, contact form
@@ -163,7 +163,7 @@ The screenshots are 2160×1320. The proportions fit a 1440-wide viewport at 1.5�
 - Card data lives only in `CAPTIENCE_CONFIG.communities` (`js/config.js`): name, image, `members` (plain number, as Skool shows it: 27.9k → 27900), `monthlyPrice`. `main.js` renders cards from the `<template id="community-card">` in `index.html` (labels stay in the HTML) and computes revenue = members × monthlyPrice. Members are shown Skool-style (989, 2k, 8.4k, 27.9k). Never hard-code a revenue figure.
 - Reveal: every `.reveal` element fades/slides in when it enters the viewport. Elements entering together are staggered 80ms apart in document order (capped at 8 steps); an inline `--reveal-delay` (hero) wins. All of it is off under `prefers-reduced-motion: reduce`.
 - Contact (built): two cards side by side from 1100px (588:676, as in the screenshot), stacked below. "Book a call" with the Calendly embed; the email form with Name + Email on one row (from 560px), then Phone number, Message, consent checkbox + Privacy Policy link (opens in a new tab so the form isn't lost), then Turnstile and Send message on one row (wrapping on phones, where the button goes full width and Turnstile uses its compact size).
-- Footer: "Captience © 2026" left; LinkedIn icon, X icon, "Contact" link right.
+- Footer (same markup on `index.html`, `privacy.html` and `404.html`; keep them in sync): about 84px tall. Left: the symbol logo (46px, decorative `alt=""`) next to "Captience © 2026". Right: LinkedIn icon, X icon (new tab), then "Contact" (`#contact` on the home page, `index.html#contact` elsewhere) and "Privacy Policy" (`data-link="privacy"`, same tab; `aria-current="page"` on the privacy page). Below 600px the links move to a second row.
 - Radii: cards about 10–12px, buttons and inputs about 4–6px. Arrows and icons are SVG, not text glyphs.
 - Must be responsive down to 360px wide. On mobile the nav collapses (a simple disclosure menu with no library).
 
@@ -177,7 +177,8 @@ The screenshots are 2160×1320. The proportions fit a 1440-wide viewport at 1.5�
 
 ## Contact section behaviour
 
-- **Config**: `CAPTIENCE_CONFIG.contact` in `js/config.js`. A value starting with `REPLACE_WITH_` counts as not configured, and so does a Calendly URL that isn't `https://*.calendly.com` or a Formspree endpoint that isn't `https://formspree.io/f/<id>`. Each unconfigured service shows its "not configured yet" note (in `index.html`, `data-config-note`) instead of a widget.
+- **Config**: `CAPTIENCE_CONFIG.contact` in `js/config.js` holds the live Calendly URL, Formspree endpoint and Turnstile site key. An empty value, a Calendly URL that isn't `https://*.calendly.com` or a Formspree endpoint that isn't `https://formspree.io/f/<id>` leaves that widget out and logs a console warning (there are no visible "not configured" notes any more). If Calendly fails to load, the `data-load-error="calendly"` note is shown.
+- **Testing**: never submit the form to the live Formspree endpoint while testing; stub `fetch` for Formspree URLs.
 - **Secrets**: only the public Turnstile SITE key goes in the code. The Turnstile SECRET key goes in the Formspree dashboard (form settings → CAPTCHA → Cloudflare Turnstile), where Formspree verifies each `cf-turnstile-response` token. Never commit a secret key.
 - **Calendly**: inline embed via Calendly's `widget.js` (`Calendly.initInlineWidget`), loaded only when Contact comes within 600px of view. It shows the visitor's timezone automatically. The calendar in `04-contact.png` (including the Menlo weekday labels) is Calendly's own UI in an iframe, so our CSS and fonts can't reach it. The embed URL gets `hide_event_type_details=1`, `hide_gdpr_banner=1` and colour parameters (`1b357f` / `ffffff` / `3963ff`), which Calendly applies only on paid plans. Don't rebuild a fake calendar.
 - **Turnstile**: explicit render (`theme: 'dark'`, `compact` when the form is under 320px wide), lazy-loaded like Calendly. Its text is Cloudflare's own, so copy.md's "I'm not a robot" can't be shown in it. Tokens are single-use: the widget is reset after every send.
@@ -185,11 +186,8 @@ The screenshots are 2160×1320. The proportions fit a 1440-wide viewport at 1.5�
 
 ## Still to confirm (don't invent these: leave a clearly marked `TODO` placeholder)
 
-- Calendly scheduling URL (`calendlyUrl` placeholder)
-- Formspree endpoint (`formspreeEndpoint` placeholder); Turnstile secret key entered in Formspree
-- Turnstile site key (`turnstileSiteKey` placeholder); add the live domain and `localhost` to the widget's hostnames in Cloudflare
+- Turnstile secret key entered in Formspree (form settings → CAPTCHA → Cloudflare Turnstile), and `marcellonora.github.io` in the widget's hostnames in Cloudflare
 - Privacy policy text: `privacy.html` is a placeholder ("Privacy policy coming soon") in the site's style; `links.privacy` points to it
-- LinkedIn and X profile URLs
 
 ## Quality bar
 
