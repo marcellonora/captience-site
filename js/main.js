@@ -83,6 +83,25 @@ const SECTION_ORDER = ['home', 'what-we-do', 'industry-potential', 'contact'];
     return String(n);
   }
 
+  // Revenue is shown three times over, so the count-up can't hurt anyone:
+  // - a visually hidden copy with the final figure, for screen readers;
+  // - an invisible "sizer" copy of the final figure, which reserves its width;
+  // - the visible copy (aria-hidden), which the count-up animates. It holds
+  //   the final figure until the animation starts, so if anything fails the
+  //   right number is already on screen.
+  function renderRevenue(el, value) {
+    const text = usd.format(value);
+    el.textContent = '';
+    el.insertAdjacentHTML('beforeend',
+      '<span class="visually-hidden"></span>' +
+      '<span class="count" aria-hidden="true"><span class="count__sizer"></span><span class="count__live"></span></span>');
+    el.querySelector('.visually-hidden').textContent = text;
+    el.querySelector('.count__sizer').textContent = text;
+    const live = el.querySelector('.count__live');
+    live.textContent = text;
+    live.dataset.countTo = String(value);
+  }
+
   function renderCommunities() {
     const list = document.querySelector('[data-communities]');
     const template = document.getElementById('community-card');
@@ -98,7 +117,7 @@ const SECTION_ORDER = ['home', 'what-we-do', 'industry-potential', 'contact'];
       card.querySelector('.community__name').textContent = community.name;
       card.querySelector('[data-field="members"]').textContent = formatMembers(community.members);
       card.querySelector('[data-field="price"]').textContent = `${usd.format(community.monthlyPrice)}/month`;
-      card.querySelector('[data-field="revenue"]').textContent = usd.format(revenue);
+      renderRevenue(card.querySelector('[data-field="revenue"]'), revenue);
 
       list.appendChild(card);
     });
@@ -166,7 +185,7 @@ const SECTION_ORDER = ['home', 'what-we-do', 'industry-potential', 'contact'];
     const io = new IntersectionObserver((entries) => {
       if (entries.some((entry) => entry.isIntersecting)) {
         io.disconnect();
-        callback();
+        afterCountUps(callback); // keep heavy third-party scripts out of the count-up
       }
     }, { rootMargin: '600px 0px' });
     io.observe(el);
@@ -468,8 +487,86 @@ const SECTION_ORDER = ['home', 'what-we-do', 'industry-potential', 'contact'];
     revealEls.forEach((el) => observer.observe(el));
   }
 
+  /* ---- Industry potential: revenue count-up ---------------------------- */
+  // Each card's revenue counts up from $0 once, the first time it comes into
+  // view, easing out over COUNT_MS. Cards entering together start
+  // COUNT_STAGGER_MS apart. Reduced motion (or no IntersectionObserver) keeps
+  // the final figure that renderRevenue already put on screen.
+  const COUNT_MS = 1200;
+  const COUNT_STAGGER_MS = 120;
+  let activeCounts = 0;
+  let afterCountQueue = [];
+
+  // Runs callback once no count-up is running. The short wait lets a count-up
+  // that is about to start (same scroll) register first.
+  function afterCountUps(callback) {
+    setTimeout(() => {
+      if (activeCounts === 0) callback();
+      else afterCountQueue.push(callback);
+    }, 60);
+  }
+
+  function countFinished() {
+    activeCounts = Math.max(0, activeCounts - 1);
+    if (activeCounts === 0) {
+      const queued = afterCountQueue;
+      afterCountQueue = [];
+      queued.forEach((cb) => cb());
+    }
+  }
+  const counters = Array.from(document.querySelectorAll('.count__live[data-count-to]'));
+  const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
+
+  function showFinal(el) {
+    el.textContent = usd.format(Number(el.dataset.countTo));
+    if (el.dataset.counting) {
+      delete el.dataset.counting;
+      countFinished();
+    }
+    el.dataset.counted = 'true';
+  }
+
+  function countUp(el, delay) {
+    const target = Number(el.dataset.countTo);
+    let start = null;
+    activeCounts += 1;
+    el.dataset.counting = 'true';
+    const frame = (now) => {
+      if (el.dataset.counted) return; // finished early (e.g. reduced motion switched on)
+      if (start === null) start = now;
+      const t = Math.min((now - start) / COUNT_MS, 1);
+      el.textContent = usd.format(Math.round(target * easeOutCubic(t)));
+      if (t < 1) requestAnimationFrame(frame);
+      else showFinal(el);
+    };
+    setTimeout(() => requestAnimationFrame(frame), delay);
+    // Safety net: if frames stall (background tab, busy page), land on the
+    // final figure anyway shortly after the animation should have ended.
+    setTimeout(() => { if (!el.dataset.counted) showFinal(el); }, delay + COUNT_MS + 300);
+  }
+
+  if (counters.length && !prefersReducedMotion.matches && 'IntersectionObserver' in window
+      && 'requestAnimationFrame' in window) {
+    counters.forEach((el) => { el.textContent = usd.format(0); });
+
+    const countObserver = new IntersectionObserver((entries) => {
+      entries
+        .filter((entry) => entry.isIntersecting)
+        .map((entry) => entry.target)
+        .sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1))
+        .forEach((el, i) => {
+          countObserver.unobserve(el); // once only: never restarts on re-entry
+          countUp(el, i * COUNT_STAGGER_MS);
+        });
+    }, { rootMargin: '0px 0px -10% 0px', threshold: 1 });
+
+    counters.forEach((el) => countObserver.observe(el));
+  }
+
   // If the visitor switches reduced motion on mid-visit, show everything.
   prefersReducedMotion.addEventListener('change', (e) => {
-    if (e.matches) revealAll();
+    if (!e.matches) return;
+    revealAll();
+    counters.forEach(showFinal);
   });
 })();

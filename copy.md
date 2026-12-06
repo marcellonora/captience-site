@@ -2,14 +2,18 @@
 
 Page order (single page, smooth scroll): Home, What we do, Industry potential, Contact
 
+## Page meta
+Title: Captience | AI-native content monetisation for creators
+Meta description (also og:description and twitter:description): We help creators start and manage a paid product that turns the audience they've already built into extra revenue, for no upfront cost. You bring the content, we build the offer, handle sales and support your customers after launch.
+
 ## Header
 Logo (logo-mark.svg)
 Menu: Home | What we do | Industry potential | Contact
 
 ## Home
 Wordmark: captience (logo-wordmark.svg)
-Tagline: AI-native content monetisation
-Sub-tagline: We help creators start and manage a new source of income, for no upfront cost*
+Tagline: AI-Native Content Monetisation
+Sub-tagline: We help creators start and manage a paid product that turns the audience they've already built into extra revenue, for no upfront cost*
 Body: You bring the content, we build the offer, handle sales and support your customers after launch.
 Buttons: [Learn more] (scrolls to What we do) | [Book a call] (scrolls to Contact)
 Footnote: *Commercial terms are agreed with each creator.
@@ -53,7 +57,7 @@ Heading: Contact us
 Left card, title: Book a call
 Calendly embed (timezone shown automatically)
 
-Right card, title: Prefer to write? Send as an email
+Right card, title: Prefer to write? Send us an email
 Fields: Name | Email | Phone number | Message
 Checkbox: I agree to be contacted about my enquiry. (Privacy Policy)
 Captcha: I'm not a robot
