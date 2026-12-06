@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Privacy policy | Captience</title>
-  <meta name="robots" content="noindex">
+  <title>Privacy Policy | Captience</title>
+  <link rel="canonical" href="https://marcellonora.github.io/captience-site/privacy.html">
   <meta name="theme-color" content="#172964">
   <link rel="icon" href="favicon.ico" sizes="32x32">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
@@ -102,20 +102,80 @@
       <a class="site-header__brand" href="index.html">
         <img src="assets/Captience-05-symbol.svg" alt="Captience home" width="70" height="21">
       </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Menu" hidden>
+        <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true" focusable="false">
+          <path class="nav-toggle__open" d="M3 6h16M3 11h16M3 16h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          <path class="nav-toggle__close" d="M5 5l12 12M17 5L5 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+      </button>
+      <!-- Links are generated from SECTION_ORDER in js/main.js (pointing back to index.html) -->
+      <nav id="site-nav" class="site-nav" aria-label="Main">
+        <ul class="site-nav__list"></ul>
+      </nav>
     </div>
   </header>
 
-  <!-- Placeholder until the real privacy policy is written -->
+  <!-- Text from privacy-policy.md (edit it there first, then here, word for word) -->
   <main id="main" tabindex="-1">
-    <section class="section page-placeholder" aria-labelledby="privacy-title">
-      <div class="container page-placeholder__inner">
-        <h1 id="privacy-title" class="section__title reveal">Privacy policy coming soon</h1>
-        <a class="btn btn--ghost page-placeholder__back reveal" href="index.html">
-          <span>Back to home</span>
-          <svg class="btn__icon" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-            <path d="M12.5 8h-9M7.5 4L3.5 8l4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-        </a>
+    <section class="section legal" aria-labelledby="privacy-title">
+      <div class="container">
+        <article class="legal__body">
+          <h1 id="privacy-title" class="legal__title">Privacy Policy</h1>
+          <p class="legal__updated">Last updated: Dec 6, 2026</p>
+
+          <h2 id="who-we-are">Who we are</h2>
+          <p>This website is operated by Captience. We are the controller of the personal data described in this policy. You can contact us at <a href="mailto:contact@joincaptience.com">contact@joincaptience.com</a>.</p>
+
+          <h2 id="what-personal-data-we-collect">What personal data we collect</h2>
+          <ul>
+            <li><strong>Contact form:</strong> your name, email address, phone number (optional) and the message you write.</li>
+            <li><strong>Booking a call:</strong> the details you enter in our scheduling tool, such as your name, email, chosen time and anything you add.</li>
+            <li><strong>Technical data:</strong> your IP address and basic browser and device information, which our hosting, form and anti-spam providers process when you visit the site or send a message.</li>
+          </ul>
+          <p>Please don't include sensitive information, such as health details, in your message.</p>
+
+          <h2 id="why-we-use-it-and-our-legal-basis">Why we use it and our legal basis</h2>
+          <ul>
+            <li><strong>To reply to your enquiry and arrange calls:</strong> your consent (the box you tick on the form) and our legitimate interest in running our business and responding to people who contact us.</li>
+            <li><strong>To keep the site secure and prevent spam:</strong> our legitimate interests.</li>
+            <li><strong>To meet legal obligations,</strong> where they apply.</li>
+          </ul>
+          <p>We do not sell your personal data, and we do not use it for automated decision-making.</p>
+
+          <h2 id="who-we-share-it-with">Who we share it with</h2>
+          <p>We use trusted providers to run the site. They process data on our behalf or under their own terms:</p>
+          <ul>
+            <li>Formspree (form handling and email delivery)</li>
+            <li>Calendly (scheduling)</li>
+            <li>Cloudflare (Turnstile anti-spam check)</li>
+            <li>GitHub (website hosting, which may log visitors' IP addresses)</li>
+          </ul>
+          <p>We may also share data where the law requires it, or with professional advisers under confidentiality.</p>
+
+          <h2 id="international-transfers">International transfers</h2>
+          <p>Some of these providers are based in, or process data in, the United States. Where personal data is transferred outside the UK or EEA, we rely on appropriate safeguards, such as an adequacy arrangement or standard contractual clauses, where applicable.</p>
+
+          <h2 id="cookies-and-similar-technologies">Cookies and similar technologies</h2>
+          <p>Our site does not use advertising or analytics cookies, and our fonts are hosted by us. The embedded booking calendar (Calendly) and the anti-spam check (Cloudflare Turnstile) may set their own cookies or use similar technologies. Please see their own policies for details.</p>
+
+          <h2 id="how-long-we-keep-your-data">How long we keep your data</h2>
+          <p>We keep enquiry and booking data for 24 months after our last contact with you, unless we have started working together or the law requires us to keep it longer. After that we delete or anonymise it.</p>
+
+          <h2 id="your-rights">Your rights</h2>
+          <p>Depending on where you live, you may have the right to access your data, correct it, delete it, restrict or object to its use, receive a portable copy, and withdraw consent at any time (this doesn't affect past use). To exercise these rights, email <a href="mailto:contact@joincaptience.com">contact@joincaptience.com</a>. You can also complain to the UK Information Commissioner's Office (<a href="https://ico.org.uk/" rel="noopener">ico.org.uk</a>) or your local data protection authority.</p>
+
+          <h2 id="children">Children</h2>
+          <p>This site is not directed at children, and we do not knowingly collect their data.</p>
+
+          <h2 id="links-to-other-sites">Links to other sites</h2>
+          <p>Our footer links to our LinkedIn and X pages. Those services have their own privacy policies.</p>
+
+          <h2 id="changes-to-this-policy">Changes to this policy</h2>
+          <p>We may update this policy from time to time. The date at the top shows when it was last changed.</p>
+
+          <h2 id="contact">Contact</h2>
+          <p><a href="mailto:contact@joincaptience.com">contact@joincaptience.com</a></p>
+        </article>
       </div>
     </section>
   </main>

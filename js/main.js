@@ -6,8 +6,10 @@
  * this array and nothing else. Each id must match a <section id> in index.html
  * that carries a data-nav-label.
  *
- * Other pages (privacy.html) load this file too: they have no sections or nav,
- * so those parts are skipped and only shared behaviour (links, reveal) runs.
+ * Other pages (privacy.html) load this file too. They have the same header but
+ * none of the sections, so their nav is built from the same array as links back
+ * to index.html, labelled from the ids ("what-we-do" -> "What we do"). Keep each
+ * id the lower-case, hyphenated form of its data-nav-label so both pages match.
  */
 const SECTION_ORDER = ['home', 'what-we-do', 'industry-potential', 'contact'];
 
@@ -20,10 +22,10 @@ const SECTION_ORDER = ['home', 'what-we-do', 'industry-potential', 'contact'];
   const nav = document.getElementById('site-nav');
   const navList = nav && nav.querySelector('.site-nav__list');
   const navToggle = document.querySelector('.nav-toggle');
-  const isOnePager = Boolean(navList);
+  const isHomePage = Boolean(document.querySelector('section[data-nav-label]'));
 
   /* ---- Sections: order + nav ------------------------------------------ */
-  const sections = !isOnePager ? [] : SECTION_ORDER
+  const sections = !isHomePage ? [] : SECTION_ORDER
     .map((id) => {
       const el = document.getElementById(id);
       if (!el) console.warn(`SECTION_ORDER: no <section id="${id}"> in index.html`);
@@ -33,18 +35,27 @@ const SECTION_ORDER = ['home', 'what-we-do', 'industry-potential', 'contact'];
 
   const navLinks = new Map();
 
-  sections.forEach((section) => {
-    main.appendChild(section); // moves it to the end, so the result follows the array
-
+  function addNavLink(id, href, label) {
+    if (!navList) return;
     const li = document.createElement('li');
     const a = document.createElement('a');
     a.className = 'site-nav__link';
-    a.href = `#${section.id}`;
-    a.textContent = section.dataset.navLabel || section.id;
+    a.href = href;
+    a.textContent = label;
     li.appendChild(a);
     navList.appendChild(li);
-    navLinks.set(section.id, a);
-  });
+    navLinks.set(id, a);
+  }
+
+  if (isHomePage) {
+    sections.forEach((section) => {
+      main.appendChild(section); // moves it to the end, so the result follows the array
+      addNavLink(section.id, `#${section.id}`, section.dataset.navLabel || section.id);
+    });
+  } else {
+    const labelFromId = (id) => id.charAt(0).toUpperCase() + id.slice(1).replace(/-/g, ' ');
+    SECTION_ORDER.forEach((id) => addNavLink(id, `index.html#${id}`, labelFromId(id)));
+  }
 
   /* ---- Skip link ------------------------------------------------------ */
   // Focus <main> directly rather than following href="#main", which would
@@ -381,7 +392,7 @@ const SECTION_ORDER = ['home', 'what-we-do', 'industry-potential', 'contact'];
   }
 
   /* ---- Mobile menu ---------------------------------------------------- */
-  if (isOnePager && navToggle) {
+  if (navList && navToggle) {
     const mobileQuery = window.matchMedia('(max-width: 760px)');
 
     const setMenu = (open) => {

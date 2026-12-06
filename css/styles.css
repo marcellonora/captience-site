@@ -906,6 +906,61 @@ main:focus { outline: none; }
 }
 .page-placeholder .section__title { text-wrap: balance; }
 
+/* 9e. Legal text (privacy.html) ------------------------------------------ */
+.legal__body {
+  max-width: 44rem; /* about 70 characters a line */
+  color: var(--color-text-body);
+  font-size: 17px;
+  line-height: 1.65;
+}
+
+.legal__title {
+  color: var(--color-text);
+  font-size: clamp(40px, 4.9vw, 64px);
+  font-weight: var(--weight-heading);
+  line-height: 1.05;
+  letter-spacing: var(--tracking-tight);
+}
+
+.legal__updated {
+  margin-top: 14px;
+  color: var(--color-text-muted);
+  font-size: 14px;
+}
+
+.legal__body h2 {
+  margin-top: 44px;
+  padding-top: 22px;
+  border-top: 1px solid var(--color-divider);
+  color: var(--color-text);
+  font-size: clamp(22px, 2vw, 26px);
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  scroll-margin-top: calc(var(--header-h) + 16px);
+}
+.legal__updated + h2 { margin-top: 36px; }
+
+.legal__body p,
+.legal__body ul { margin-top: 14px; }
+
+.legal__body ul {
+  padding-left: 1.25em;
+  list-style: disc;
+}
+.legal__body li + li { margin-top: 8px; }
+.legal__body li::marker { color: var(--color-nav-indicator); }
+
+.legal__body strong { color: var(--color-text); }
+
+.legal__body a {
+  color: var(--color-text);
+  text-decoration: underline;
+  text-decoration-color: var(--color-nav-indicator);
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+.legal__body a:hover { color: var(--color-nav-indicator); }
+
 /* 10. Footer -------------------------------------------------------------- */
 .site-footer {
   background: var(--color-footer-bg);

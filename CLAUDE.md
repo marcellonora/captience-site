@@ -19,6 +19,7 @@ Served from **https://marcellonora.github.io/captience-site/**, i.e. under `/cap
 | All visible text | `copy.md` | Use it **verbatim**: wording, capitalisation, punctuation, asterisks, number formats. Never paraphrase, "fix" or shorten. |
 | Visual design | `reference/*.png` | Layout, colours, type and spacing only. **Never take text from the screenshots**: they show an older draft (see "Screenshot vs copy" below). |
 | Logos | `assets/Captience-05-symbol.svg`, `assets/Captience-05-wordmark.svg` | `copy.md` calls them `logo-mark.svg` / `logo-wordmark.svg`; those files don't exist. Use the real filenames. Both are white (`#FFFFFF`) single-path SVGs. |
+| Privacy policy text | `privacy-policy.md` | Rendered word for word in `privacy.html` (only formatting added: headings, lists, bold lead-ins, the email and ico.org.uk as links). Change the .md first, then mirror it. |
 | Community images | `assets/skool/*.png` | 534×284 each (≈1.88:1). Alt text = the community name from `copy.md`. |
 
 Where the screenshots and `copy.md` disagree, `copy.md` wins for content and for section order. The screenshots win only for look and feel.
@@ -36,6 +37,7 @@ const SECTION_ORDER = ['home', 'what-we-do', 'industry-potential', 'contact'];
 - Each section is a `<section id="…" data-nav-label="…">` inside `<main>`. Ids must match the array.
 - On load, `main.js` appends the sections to `<main>` in array order **and** builds the header nav from the same array (label from `data-nav-label`). Never hand-write the nav links or rely on HTML source order.
 - To swap sections, edit the array and nothing else.
+- Other pages with the header menu (`privacy.html`) build it from the same array as links to `index.html#<id>`, labelled from the id (`what-we-do` → "What we do"). So keep each id the lower-case, hyphenated form of its `data-nav-label`.
 - Keep the HTML source order the same as the array so the page reads correctly without JS, but the array is authoritative.
 - The screenshots show the nav as Home, Industry potential, What we do, Contact. That's out of date: follow the array.
 
@@ -55,7 +57,8 @@ js/main.js              SECTION_ORDER, nav build, scroll-spy, reveal-on-scroll, 
 assets/fonts/           self-hosted Nunito Sans (woff2) + OFL.txt
 assets/icons/           inline-able SVG icons (arrows, service icons, social)
 assets/…                existing logos and skool images (don't rename)
-privacy.html            placeholder page; loads the same CSS/JS (main.js skips the one-page parts when there's no nav)
+privacy.html            privacy policy (text from privacy-policy.md); same header, menu and footer as index.html
+privacy-policy.md       source text of the privacy policy
 404.html                "Page not found" page for GitHub Pages; same chrome, plus a <base> (see Hosting)
 favicon.ico, assets/favicon.svg, assets/apple-touch-icon.png   symbol on the brand gradient
 assets/og-image.png     1200×630 share image: wordmark on the brand gradient
@@ -189,7 +192,6 @@ The screenshots are 2160×1320. The proportions fit a 1440-wide viewport at 1.5�
 ## Still to confirm (don't invent these: leave a clearly marked `TODO` placeholder)
 
 - Turnstile secret key entered in Formspree (form settings → CAPTCHA → Cloudflare Turnstile), and `marcellonora.github.io` in the widget's hostnames in Cloudflare
-- Privacy policy text: `privacy.html` is a placeholder ("Privacy policy coming soon") in the site's style; `links.privacy` points to it
 
 ## Quality bar
 
