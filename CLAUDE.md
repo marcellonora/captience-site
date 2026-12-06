@@ -40,7 +40,8 @@ In-page buttons from `copy.md`: Learn more → `#what-we-do`, Book a call → `#
 ```
 index.html
 css/styles.css          tokens at the top in :root, then base, layout, components
-js/config.js            every external/placeholder URL (LinkedIn, X, privacy page); applied to [data-link] elements
+js/config.js            every external/placeholder URL (LinkedIn, X, privacy page), applied to [data-link] elements;
+                        and the Industry potential card data (communities array)
 js/main.js              SECTION_ORDER, nav build, scroll-spy, reveal-on-scroll, contact form
 assets/fonts/           self-hosted Nunito Sans (woff2) + OFL.txt
 assets/icons/           inline-able SVG icons (arrows, service icons, social)
@@ -70,8 +71,8 @@ Every colour below was sampled pixel-exact from `reference/*.png` (2160×1320). 
   --color-nav-indicator: #96ADFE; /* active nav underline; also selected-day ring */
 
   /* Surfaces */
-  --color-surface:        #1B357F; /* cards: industry (#1A337C) and contact (#1B357F) */
-  --color-surface-raised: #1D3882; /* "What we do" rows, slightly lighter */
+  --color-surface:        rgb(26 52 126 / 0.9);  /* cards: industry and contact (sampled #1A337C–#1B357F) */
+  --color-surface-raised: rgb(31 61 139 / 0.74); /* "What we do" rows (sampled #1D3882 left, #243F91 right) */
   --color-border:         #425CA5; /* card / row outline, 1px */
   --color-divider:        #475C98; /* horizontal rules inside cards */
   --color-divider-subtle: #3C5190; /* vertical rule between Members | Listed offer */
@@ -94,6 +95,7 @@ Every colour below was sampled pixel-exact from `reference/*.png` (2160×1320). 
   --color-text-nav-active:#EDF0FF;
   --color-text-muted:     #BBCAFA; /* small labels: Members, Listed offer, revenue label, footnote, "Calendly", unavailable dates */
   --color-text-mono:      #CAD6FF; /* service numbers 01–05 */
+  --color-number-rule:    #5B73B9; /* short 1px rule under each service number */
   --color-text-weekday:   #AEBEF0; /* MON…SUN calendar labels */
   --color-icon:           #A7BCFF; /* line icons on the service rows */
   --color-decoration:     #6C84D3; /* background grid + chart lines (use at low opacity) */
@@ -101,7 +103,7 @@ Every colour below was sampled pixel-exact from `reference/*.png` (2160×1320). 
 ```
 
 Notes on the samples:
-- Cards look slightly translucent (the same row samples `#1D3882` on the left and `#233E8E` on the right). Solid values above are fine; if it looks flat, try a semi-transparent white or `--color-bg-end` overlay and re-compare against the screenshot.
+- Cards are translucent over the backdrop: the same row is lighter than the page on the left and darker on the right. Colour and opacity were solved from samples inside and outside each card at both ends, giving the two `rgb(… / alpha)` surface tokens above.
 - `#3F64FF` (selected date) is treated as `--color-accent`: the difference from `#3963FF` is anti-aliasing.
 - The page background is one gradient across the whole viewport in every screenshot. Put it, plus the decorative grids, on a `position: fixed; inset: 0; z-index: -1` layer (not `background-attachment: fixed`, which breaks on iOS) so each section looks like its screenshot while scrolling.
 - Decoration (built, in `.backdrop` in `index.html`): faint 24px square grids with "+" marks and a thin line chart with dots, top-right and bottom-left, as inline SVG with radial fade masks, `aria-hidden="true"`, in `--color-decoration` at low opacity. Purely decorative; dimmed further on mobile, where it sits behind the hero text.
@@ -141,8 +143,10 @@ The screenshots are 2160×1320. The proportions fit a 1440-wide viewport at 1.5�
 - Header: about 75px, sticky. Symbol logo left, nav centred, 1px bottom border, active item underlined in `--color-nav-indicator`.
 - Hero (built): centred stack: wordmark SVG, tagline as `<h1>` (huge, two lines), sub-tagline, body, two buttons (primary filled "Learn more ↓", ghost outline "Book a call ↗"), then the footnote in `--color-text-muted`. Fills the viewport under the header; its bottom padding is larger than its top so the block sits where it does in `01-home.png` (which has the footer in view).
 - Section headings: large, left-aligned, `<h2>`.
-- What we do: full-width bordered rows. Mono number with a short rule under it on the left, title + text in the middle, line icon on the right. Then the "Contact us ↗" primary button.
-- Industry potential: 4 cards in a row (2 on tablet, 1 on mobile): image, name, divider, Members | Listed offer stat pair, divider, revenue label + big number. Method note and disclaimer below.
+- What we do (built): five full-width bordered rows. Menlo number with a short rule under it on the left, title + text in the middle, 30px line icon on the right (stroke 1.5, `--color-icon`). Icons: 01 magnifier, 02 2×2 grid, 03 funnel, 04 two people (drawn to match; not in the screenshot), 05 rising chart. Then the "Contact us ↗" primary button. Below 640px, number and icon share the top row and the text goes underneath.
+- Industry potential (built): heading, subheading, then the method note and disclaimer **above** the cards (the user's choice: easier to see than below them as in `02-results.png`), then cards: 4 in a row from 1280px, 2 from 640px, 1 below. Card: image, name, divider, Members | Listed offer, divider, revenue label + big number. The name block grows so dividers line up across a row.
+- Card data lives only in `CAPTIENCE_CONFIG.communities` (`js/config.js`): name, image, `members` (plain number, as Skool shows it: 27.9k → 27900), `monthlyPrice`. `main.js` renders cards from the `<template id="community-card">` in `index.html` (labels stay in the HTML) and computes revenue = members × monthlyPrice. Members are shown Skool-style (989, 2k, 8.4k, 27.9k). Never hard-code a revenue figure.
+- Reveal: every `.reveal` element fades/slides in when it enters the viewport. Elements entering together are staggered 80ms apart in document order (capped at 8 steps); an inline `--reveal-delay` (hero) wins. All of it is off under `prefers-reduced-motion: reduce`.
 - Contact: two cards side by side (stacked on mobile): "Book a call" with the Calendly embed, and the email form (Name + Email on one row, then Phone number, Message, consent checkbox, captcha, Send message button).
 - Footer: "Captience © 2026" left; LinkedIn icon, X icon, "Contact" link right.
 - Radii: cards about 10–12px, buttons and inputs about 4–6px. Arrows and icons are SVG, not text glyphs.

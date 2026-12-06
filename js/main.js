@@ -42,12 +42,53 @@ const SECTION_ORDER = ['home', 'what-we-do', 'industry-potential', 'contact'];
     navLinks.set(section.id, a);
   });
 
+  const config = window.CAPTIENCE_CONFIG || {};
+
   /* ---- Links from config.js ------------------------------------------- */
-  const links = (window.CAPTIENCE_CONFIG && window.CAPTIENCE_CONFIG.links) || {};
+  const links = config.links || {};
   document.querySelectorAll('[data-link]').forEach((el) => {
     const url = links[el.dataset.link];
     if (url) el.setAttribute('href', url);
   });
+
+  /* ---- Industry potential cards from config.js ------------------------ */
+  const usd = new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'USD',
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 2
+  });
+
+  // Skool-style compact count: 989, 2k, 8.4k, 27.9k, 1.2m.
+  function formatMembers(n) {
+    const compact = (value, suffix) => `${Math.round(value * 10) / 10}${suffix}`;
+    if (n >= 1e6) return compact(n / 1e6, 'm');
+    if (n >= 1e3) return compact(n / 1e3, 'k');
+    return String(n);
+  }
+
+  function renderCommunities() {
+    const list = document.querySelector('[data-communities]');
+    const template = document.getElementById('community-card');
+    if (!list || !template) return;
+
+    (config.communities || []).forEach((community) => {
+      const card = template.content.firstElementChild.cloneNode(true);
+      const revenue = Math.round(community.members * community.monthlyPrice);
+
+      const img = card.querySelector('.community__image');
+      img.src = community.image;
+      img.alt = community.name;
+      card.querySelector('.community__name').textContent = community.name;
+      card.querySelector('[data-field="members"]').textContent = formatMembers(community.members);
+      card.querySelector('[data-field="price"]').textContent = `${usd.format(community.monthlyPrice)}/month`;
+      card.querySelector('[data-field="revenue"]').textContent = usd.format(revenue);
+
+      list.appendChild(card);
+    });
+  }
+
+  renderCommunities();
 
   /* ---- Mobile menu ---------------------------------------------------- */
   const mobileQuery = window.matchMedia('(max-width: 760px)');
@@ -120,6 +161,11 @@ const SECTION_ORDER = ['home', 'what-we-do', 'industry-potential', 'contact'];
   updateCurrent();
 
   /* ---- Reveal on scroll ----------------------------------------------- */
+  // Elements that come into view together (a heading and its cards, a row
+  // of cards) are staggered in document order. Elements that set their own
+  // --reveal-delay inline (the hero) keep it.
+  const STAGGER_MS = 80;
+  const MAX_STAGGER_STEPS = 8;
   const revealEls = document.querySelectorAll('.reveal');
 
   function revealAll() {
@@ -130,11 +176,17 @@ const SECTION_ORDER = ['home', 'what-we-do', 'industry-potential', 'contact'];
     revealAll();
   } else {
     const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('is-visible');
-          observer.unobserve(entry.target);
+      const entering = entries
+        .filter((entry) => entry.isIntersecting)
+        .map((entry) => entry.target)
+        .sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
+
+      entering.forEach((el, i) => {
+        if (!el.style.getPropertyValue('--reveal-delay')) {
+          el.style.setProperty('--reveal-delay', `${Math.min(i, MAX_STAGGER_STEPS) * STAGGER_MS}ms`);
         }
+        el.classList.add('is-visible');
+        observer.unobserve(el);
       });
     }, { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
 

@@ -138,17 +138,118 @@
       </div>
     </section>
 
-    <!-- Placeholder: built in a later step -->
-    <section id="what-we-do" class="section section--placeholder" data-nav-label="What we do" aria-labelledby="what-we-do-title">
+    <section id="what-we-do" class="section" data-nav-label="What we do" aria-labelledby="what-we-do-title">
       <div class="container">
         <h2 id="what-we-do-title" class="section__title reveal">What we do</h2>
+
+        <ol class="services">
+          <li class="service reveal">
+            <span class="service__num" aria-hidden="true">01</span>
+            <div class="service__content">
+              <h3 class="service__title">Audience research</h3>
+              <p class="service__text">Our team, aided by our bespoke AI systems, deeply researches your audience, tailoring a premium product made for them.</p>
+            </div>
+            <!-- Magnifier -->
+            <svg class="service__icon" width="30" height="30" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+              <circle cx="13.5" cy="13.5" r="10"/>
+              <path d="M21 21l8 8M9.5 15.5l4-4 4 4"/>
+            </svg>
+          </li>
+          <li class="service reveal">
+            <span class="service__num" aria-hidden="true">02</span>
+            <div class="service__content">
+              <h3 class="service__title">Product development</h3>
+              <p class="service__text">We turn your exclusive content into a paid product with a clear structure.</p>
+            </div>
+            <!-- Modules: 2×2 grid, one filled -->
+            <svg class="service__icon" width="30" height="30" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+              <rect x="3" y="3" width="11" height="11" rx="2"/>
+              <rect x="18" y="3" width="11" height="11" rx="2"/>
+              <rect x="3" y="18" width="11" height="11" rx="2"/>
+              <rect class="service__icon-fill" x="18" y="18" width="11" height="11" rx="2"/>
+            </svg>
+          </li>
+          <li class="service reveal">
+            <span class="service__num" aria-hidden="true">03</span>
+            <div class="service__content">
+              <h3 class="service__title">Sales funnel creation</h3>
+              <p class="service__text">We build the sales page and follow-up sequences, optimised for conversions from first interest to purchase.</p>
+            </div>
+            <!-- Funnel -->
+            <svg class="service__icon" width="30" height="30" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+              <path d="M3.5 4.5h25L19 16.5v9.5l-6 3.5v-13z"/>
+            </svg>
+          </li>
+          <li class="service reveal">
+            <span class="service__num" aria-hidden="true">04</span>
+            <div class="service__content">
+              <h3 class="service__title">Lead management</h3>
+              <p class="service__text">We deploy real salespeople and AI agents to find and close leads.</p>
+            </div>
+            <!-- Two people -->
+            <svg class="service__icon" width="30" height="30" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+              <circle cx="11.5" cy="10" r="5"/>
+              <path d="M2.5 28.5v-1a9 9 0 0 1 18 0v1"/>
+              <circle cx="22.5" cy="11.5" r="3.75"/>
+              <path d="M21.5 19.2a7 7 0 0 1 8 6.8v2.5"/>
+            </svg>
+          </li>
+          <li class="service reveal">
+            <span class="service__num" aria-hidden="true">05</span>
+            <div class="service__content">
+              <h3 class="service__title">Post-launch continuation</h3>
+              <p class="service__text">We moderate the community, answer customer questions, and use feedback and sales data to improve the offer over time.</p>
+            </div>
+            <!-- Rising chart -->
+            <svg class="service__icon" width="30" height="30" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+              <path d="M3.5 2.5v26h26"/>
+              <path d="M8 23l6.5-6.5 4.5 3.5 8.5-9M21.5 11h6v6"/>
+            </svg>
+          </li>
+        </ol>
+
+        <a class="btn btn--primary section__cta reveal" href="#contact">
+          <span>Contact us</span>
+          <svg class="btn__icon btn__icon--out" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+            <path d="M4 12L12 4M5.5 4H12v6.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </a>
       </div>
     </section>
 
-    <!-- Placeholder: built in a later step -->
-    <section id="industry-potential" class="section section--placeholder" data-nav-label="Industry potential" aria-labelledby="industry-potential-title">
+    <section id="industry-potential" class="section" data-nav-label="Industry potential" aria-labelledby="industry-potential-title">
       <div class="container">
         <h2 id="industry-potential-title" class="section__title reveal">Industry potential</h2>
+        <p class="section__subtitle reveal">Community size and listed pricing on Skool*</p>
+
+        <div class="industry__notes reveal">
+          <p>Theoretical revenue = members × listed monthly price (public Skool listings, accessed Dec 2026).</p>
+          <p>*These are not Captience clients, and are solely a demonstration of the industry as a whole.</p>
+        </div>
+
+        <!-- Cards are rendered by js/main.js from CAPTIENCE_CONFIG.communities (js/config.js) -->
+        <ul class="communities" data-communities></ul>
+
+        <template id="community-card">
+          <li class="community reveal">
+            <img class="community__image" src="" alt="" width="534" height="284" loading="lazy" decoding="async">
+            <h3 class="community__name"></h3>
+            <dl class="community__stats">
+              <div class="community__stat">
+                <dt>Members</dt>
+                <dd class="community__value community__value--members" data-field="members"></dd>
+              </div>
+              <div class="community__stat">
+                <dt>Listed offer</dt>
+                <dd class="community__value" data-field="price"></dd>
+              </div>
+            </dl>
+            <dl class="community__revenue">
+              <dt>Theoretical monthly revenue</dt>
+              <dd class="community__value community__value--revenue" data-field="revenue"></dd>
+            </dl>
+          </li>
+        </template>
       </div>
     </section>
 
