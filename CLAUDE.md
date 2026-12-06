@@ -1,0 +1,180 @@
+# Captience site
+
+Single-page marketing site for Captience (AI-native content monetisation for creators).
+Plain HTML, CSS and JavaScript: no framework, no bundler, no build step, no npm dependencies at runtime.
+It must work when opened from any static host as-is.
+
+## Sources of truth
+
+| What | Where | Rule |
+|---|---|---|
+| All visible text | `copy.md` | Use it **verbatim**: wording, capitalisation, punctuation, asterisks, number formats. Never paraphrase, "fix" or shorten. |
+| Visual design | `reference/*.png` | Layout, colours, type and spacing only. **Never take text from the screenshots**: they show an older draft (see "Screenshot vs copy" below). |
+| Logos | `assets/Captience-05-symbol.svg`, `assets/Captience-05-wordmark.svg` | `copy.md` calls them `logo-mark.svg` / `logo-wordmark.svg`; those files don't exist. Use the real filenames. Both are white (`#FFFFFF`) single-path SVGs. |
+| Community images | `assets/skool/*.png` | 534×284 each (≈1.88:1). Alt text = the community name from `copy.md`. |
+
+Where the screenshots and `copy.md` disagree, `copy.md` wins for content and for section order. The screenshots win only for look and feel.
+
+## Section order (set in one place)
+
+Order: **Home, What we do, Industry potential, Contact**.
+
+It lives in exactly one place, an array at the top of `js/main.js`:
+
+```js
+const SECTION_ORDER = ['home', 'what-we-do', 'industry-potential', 'contact'];
+```
+
+- Each section is a `<section id="…" data-nav-label="…">` inside `<main>`. Ids must match the array.
+- On load, `main.js` appends the sections to `<main>` in array order **and** builds the header nav from the same array (label from `data-nav-label`). Never hand-write the nav links or rely on HTML source order.
+- To swap sections, edit the array and nothing else.
+- Keep the HTML source order the same as the array so the page reads correctly without JS, but the array is authoritative.
+- The screenshots show the nav as Home, Industry potential, What we do, Contact. That's out of date: follow the array.
+
+Smooth scroll: `html { scroll-behavior: smooth; }`, turned off under `prefers-reduced-motion: reduce`. Give sections `scroll-margin-top` equal to the sticky header height. The active nav item (scroll-spy via `IntersectionObserver`) gets the underline shown in the screenshots.
+
+In-page buttons from `copy.md`: Learn more → `#what-we-do`, Book a call → `#contact`, Contact us → `#contact`, footer Contact → `#contact`.
+
+## File layout
+
+```
+index.html
+css/styles.css          tokens at the top in :root, then base, layout, components
+js/config.js            every external/placeholder URL (LinkedIn, X, privacy page); applied to [data-link] elements
+js/main.js              SECTION_ORDER, nav build, scroll-spy, reveal-on-scroll, contact form
+assets/fonts/           self-hosted Nunito Sans (woff2) + OFL.txt
+assets/icons/           inline-able SVG icons (arrows, service icons, social)
+assets/…                existing logos and skool images (don't rename)
+reference/              design screenshots, not served/linked from the page
+```
+
+`.DS_Store` files are committed by mistake; don't add more (gitignore them).
+
+## Design tokens (sampled from the screenshots)
+
+Every colour below was sampled pixel-exact from `reference/*.png` (2160×1320). Put them in `:root` in `css/styles.css` and reference only the variables in the rest of the CSS. Don't introduce new colours without sampling or asking.
+
+```css
+:root {
+  /* Page background: mostly left-to-right, darkest top-left, lightest bottom-right */
+  --color-bg-start:      #152660; /* left */
+  --color-bg-mid:        #1F398B; /* centre */
+  --color-bg-end:        #2A48A7; /* right */
+  --gradient-page: linear-gradient(105deg, var(--color-bg-start) 0%, var(--color-bg-mid) 52%, var(--color-bg-end) 100%);
+
+  /* Chrome */
+  --color-header-bg:     #172964;
+  --color-header-border: #455999; /* 1px line under header */
+  --color-footer-bg:     #15255E;
+  --color-footer-border: #3F5498; /* 1px line above footer */
+  --color-nav-indicator: #96ADFE; /* active nav underline; also selected-day ring */
+
+  /* Surfaces */
+  --color-surface:        #1B357F; /* cards: industry (#1A337C) and contact (#1B357F) */
+  --color-surface-raised: #1D3882; /* "What we do" rows, slightly lighter */
+  --color-border:         #425CA5; /* card / row outline, 1px */
+  --color-divider:        #475C98; /* horizontal rules inside cards */
+  --color-divider-subtle: #3C5190; /* vertical rule between Members | Listed offer */
+
+  /* Form controls */
+  --color-input-bg:       #0E225E;
+  --color-input-border:   #5066AE;
+  --color-captcha-bg:     #102561;
+
+  /* Accent */
+  --color-accent:         #3963FF; /* primary buttons, selected calendar day */
+  --color-accent-border:  #5E80FF; /* 1px edge on primary buttons */
+  --color-button-ghost-border: #697AB3; /* secondary ("Book a call") outline */
+  --color-day-available:  #233E8F; /* filled circle behind bookable dates */
+
+  /* Text */
+  --color-text:           #FFFFFF; /* headings, big numbers, card titles, button labels, form labels */
+  --color-text-body:      #E0E8FF; /* paragraphs, subheading, footer text, notes */
+  --color-text-nav:       #CDD9FE; /* inactive nav links */
+  --color-text-nav-active:#EDF0FF;
+  --color-text-muted:     #BBCAFA; /* small labels: Members, Listed offer, revenue label, footnote, "Calendly", unavailable dates */
+  --color-text-mono:      #CAD6FF; /* service numbers 01–05 */
+  --color-text-weekday:   #AEBEF0; /* MON…SUN calendar labels */
+  --color-icon:           #A7BCFF; /* line icons on the service rows */
+  --color-decoration:     #6C84D3; /* background grid + chart lines (use at low opacity) */
+}
+```
+
+Notes on the samples:
+- Cards look slightly translucent (the same row samples `#1D3882` on the left and `#233E8E` on the right). Solid values above are fine; if it looks flat, try a semi-transparent white or `--color-bg-end` overlay and re-compare against the screenshot.
+- `#3F64FF` (selected date) is treated as `--color-accent`: the difference from `#3963FF` is anti-aliasing.
+- The page background is one gradient across the whole viewport in every screenshot. Put it, plus the decorative grids, on a `position: fixed; inset: 0; z-index: -1` layer (not `background-attachment: fixed`, which breaks on iOS) so each section looks like its screenshot while scrolling.
+- Decoration (built, in `.backdrop` in `index.html`): faint 24px square grids with "+" marks and a thin line chart with dots, top-right and bottom-left, as inline SVG with radial fade masks, `aria-hidden="true"`, in `--color-decoration` at low opacity. Purely decorative; dimmed further on mobile, where it sits behind the hero text.
+
+## Typography
+
+```css
+:root {
+  --font-sans: "Avenir Next", "Nunito Sans", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: Menlo, ui-monospace, "SF Mono", Consolas, "Cascadia Mono", "Roboto Mono", "DejaVu Sans Mono", "Liberation Mono", monospace;
+}
+```
+
+- `--font-sans` covers headings, body, nav and buttons. `--font-mono` is only for small details: service numbers (`01`–`05`), calendar weekday labels (`MON`…`SUN`), and the small `CAPTCHA` tag.
+- **Nunito Sans is self-hosted** for Windows and Android, which don't have Avenir Next. Use the variable latin woff2 (weight axis 200–1000) in `assets/fonts/`, from Google Fonts or Fontsource, and commit `OFL.txt` next to it.
+  ```css
+  @font-face {
+    font-family: "Nunito Sans";
+    src: local("Nunito Sans"), url("../assets/fonts/nunito-sans-latin-wght-normal.woff2") format("woff2");
+    font-weight: 200 1000;
+    font-style: normal;
+    font-display: swap;
+  }
+  ```
+  **Don't `<link rel="preload">` it.** Browsers fetch a web font only when the stack falls through to it, so Mac/iOS visitors (who have Avenir Next) never download it. A preload would force that download for everyone.
+- No Google Fonts `<link>` and no third-party font CDN.
+- Weight: the screenshots use **Avenir Next Bold (700) for everything**: headings, body, nav, buttons, labels (verified by rendering each weight against the reference). Use the tokens `--weight-text` and `--weight-heading`, never a literal weight.
+- Nunito Sans 700 looks lighter than Avenir Next Bold; Nunito 800 matches it. An inline script in `<head>` adds `no-avenir` to `<html>` when Avenir Next isn't installed (canvas text-width check), and `:root.no-avenir` sets both weight tokens to 800. Keep using the tokens so this keeps working.
+- Large headings: tracking `--tracking-tight` (`-0.06em`). Body text has normal tracking.
+- Measured at 1440 wide (Avenir Next): hero title 89px / line-height 0.94; hero sub-tagline 25.3px / 1.33; hero body 18px / 1.48; nav and buttons 15px; footer 14px; footnote 14px; section titles about 70px.
+- Check both fonts (`document.documentElement.classList.add('no-avenir')` and set `--font-sans` to `"Nunito Sans", sans-serif` in devtools) so line breaks in the hero and card titles still work.
+
+## Layout notes from the screenshots
+
+The screenshots are 2160×1320. The proportions fit a 1440-wide viewport at 1.5×: divide screenshot pixels by 1.5 for approximate CSS px. Treat these as starting points, not a spec:
+- Content column: about 1284px max, with a gutter of about 78px at 1440.
+- Header: about 75px, sticky. Symbol logo left, nav centred, 1px bottom border, active item underlined in `--color-nav-indicator`.
+- Hero (built): centred stack: wordmark SVG, tagline as `<h1>` (huge, two lines), sub-tagline, body, two buttons (primary filled "Learn more ↓", ghost outline "Book a call ↗"), then the footnote in `--color-text-muted`. Fills the viewport under the header; its bottom padding is larger than its top so the block sits where it does in `01-home.png` (which has the footer in view).
+- Section headings: large, left-aligned, `<h2>`.
+- What we do: full-width bordered rows. Mono number with a short rule under it on the left, title + text in the middle, line icon on the right. Then the "Contact us ↗" primary button.
+- Industry potential: 4 cards in a row (2 on tablet, 1 on mobile): image, name, divider, Members | Listed offer stat pair, divider, revenue label + big number. Method note and disclaimer below.
+- Contact: two cards side by side (stacked on mobile): "Book a call" with the Calendly embed, and the email form (Name + Email on one row, then Phone number, Message, consent checkbox, captcha, Send message button).
+- Footer: "Captience © 2026" left; LinkedIn icon, X icon, "Contact" link right.
+- Radii: cards about 10–12px, buttons and inputs about 4–6px. Arrows and icons are SVG, not text glyphs.
+- Must be responsive down to 360px wide. On mobile the nav collapses (a simple disclosure menu with no library).
+
+## Screenshot vs copy: known differences (follow copy.md)
+
+- Hero footnote: use `*Commercial terms are agreed with each creator.` (not "Deals may be negotiated differently").
+- What we do has **five** items titled Audience research, Product development, Sales funnel creation, Lead management, Post-launch continuation. The screenshot has four with different titles. Item 04 (Lead management) needs its own icon in the same line style (e.g. people/target). The screenshot's icons map to 01 search, 02 grid, 03 funnel, 05 trending chart.
+- Industry cards: the revenue label is `Theoretical monthly revenue` (not "Estimated monthly recurring revenue"). The subheading ends with a single `*` (not `**`). The method note and disclaimer use the copy.md wording.
+- The contact form has a consent checkbox (`I agree to be contacted about my enquiry.` with a Privacy Policy link) that isn't in the screenshot. Style it to match the inputs.
+- Nav order differs (see Section order).
+
+## Contact section behaviour
+
+- **Calendly**: inline embed, which shows the visitor's timezone automatically. The custom-styled calendar in `04-contact.png` (including the Menlo weekday labels) is Calendly's own UI inside an iframe, so our CSS and fonts can't reach it. Get as close as possible with the embed URL colour parameters (`background_color`, `text_color`, `primary_color`, hex without `#`, e.g. `1b357f` / `ffffff` / `3963ff`); Calendly allows these only on paid plans. Don't rebuild a fake calendar.
+- **Form**: fields Name, Email, Phone number, Message; consent checkbox required; captcha; "Send message" button. Submit with `fetch`, no page reload. Show the exact success / error strings from `copy.md` in an `aria-live="polite"` region. Use native validation (`required`, `type="email"`, `type="tel"`), each input with a visible `<label>`.
+
+## Still to confirm (don't invent these: leave a clearly marked `TODO` placeholder)
+
+- Calendly scheduling URL
+- Form submission endpoint / service
+- Captcha provider and site key ("I'm not a robot" suggests reCAPTCHA v2 or a lookalike such as hCaptcha / Turnstile)
+- Privacy Policy URL
+- LinkedIn and X profile URLs
+- Favicon (the symbol SVG is a likely candidate) and page `<title>` / meta description: not in copy.md
+
+## Quality bar
+
+- Semantic HTML: one `<h1>` (the hero tagline), `<header>`, `<nav>`, `<main>`, `<section>`, `<footer>`. The wordmark SVG gets `alt="captience"`; the header symbol links to `#home` with an accessible name.
+- WCAG AA contrast. All tokens above pass on the surfaces they're used on; re-check any new pairing.
+- Visible keyboard focus styles. Everything works by keyboard. Respect `prefers-reduced-motion`.
+- Images get `width`/`height` attributes (534×284) and `loading="lazy"` below the fold.
+- No external requests except Calendly and the captcha/form provider.
+- To verify, open `index.html` in a browser at 1440×880 and compare each section side by side with its screenshot. Also check 768px and 375px widths.
