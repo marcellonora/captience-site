@@ -41,6 +41,7 @@ In-page buttons from `copy.md`: Learn more → `#what-we-do`, Book a call → `#
 index.html
 css/styles.css          tokens at the top in :root, then base, layout, components
 js/config.js            every external/placeholder URL (LinkedIn, X, privacy page), applied to [data-link] elements;
+                        the contact services (Calendly URL, Formspree endpoint, Turnstile SITE key);
                         and the Industry potential card data (communities array)
 js/main.js              SECTION_ORDER, nav build, scroll-spy, reveal-on-scroll, contact form
 assets/fonts/           self-hosted Nunito Sans (woff2) + OFL.txt
@@ -98,6 +99,8 @@ Every colour below was sampled pixel-exact from `reference/*.png` (2160×1320). 
   --color-number-rule:    #5B73B9; /* short 1px rule under each service number */
   --color-text-weekday:   #AEBEF0; /* MON…SUN calendar labels */
   --color-icon:           #A7BCFF; /* line icons on the service rows */
+  --color-error:          #FFB4C2; /* form errors: not in the screenshots, chosen for ≥4.5:1 on cards and inputs */
+  --color-success:        #9CF0C6; /* form success message: same */
   --color-decoration:     #6C84D3; /* background grid + chart lines (use at low opacity) */
 }
 ```
@@ -147,7 +150,7 @@ The screenshots are 2160×1320. The proportions fit a 1440-wide viewport at 1.5�
 - Industry potential (built): heading, subheading, then the method note and disclaimer **above** the cards (the user's choice: easier to see than below them as in `02-results.png`), then cards: 4 in a row from 1280px, 2 from 640px, 1 below. Card: image, name, divider, Members | Listed offer, divider, revenue label + big number. The name block grows so dividers line up across a row.
 - Card data lives only in `CAPTIENCE_CONFIG.communities` (`js/config.js`): name, image, `members` (plain number, as Skool shows it: 27.9k → 27900), `monthlyPrice`. `main.js` renders cards from the `<template id="community-card">` in `index.html` (labels stay in the HTML) and computes revenue = members × monthlyPrice. Members are shown Skool-style (989, 2k, 8.4k, 27.9k). Never hard-code a revenue figure.
 - Reveal: every `.reveal` element fades/slides in when it enters the viewport. Elements entering together are staggered 80ms apart in document order (capped at 8 steps); an inline `--reveal-delay` (hero) wins. All of it is off under `prefers-reduced-motion: reduce`.
-- Contact: two cards side by side (stacked on mobile): "Book a call" with the Calendly embed, and the email form (Name + Email on one row, then Phone number, Message, consent checkbox, captcha, Send message button).
+- Contact (built): two cards side by side from 1100px (588:676, as in the screenshot), stacked below. "Book a call" with the Calendly embed; the email form with Name + Email on one row (from 560px), then Phone number, Message, consent checkbox + Privacy Policy link (opens in a new tab so the form isn't lost), then Turnstile and Send message on one row (wrapping on phones, where the button goes full width and Turnstile uses its compact size).
 - Footer: "Captience © 2026" left; LinkedIn icon, X icon, "Contact" link right.
 - Radii: cards about 10–12px, buttons and inputs about 4–6px. Arrows and icons are SVG, not text glyphs.
 - Must be responsive down to 360px wide. On mobile the nav collapses (a simple disclosure menu with no library).
@@ -162,14 +165,17 @@ The screenshots are 2160×1320. The proportions fit a 1440-wide viewport at 1.5�
 
 ## Contact section behaviour
 
-- **Calendly**: inline embed, which shows the visitor's timezone automatically. The custom-styled calendar in `04-contact.png` (including the Menlo weekday labels) is Calendly's own UI inside an iframe, so our CSS and fonts can't reach it. Get as close as possible with the embed URL colour parameters (`background_color`, `text_color`, `primary_color`, hex without `#`, e.g. `1b357f` / `ffffff` / `3963ff`); Calendly allows these only on paid plans. Don't rebuild a fake calendar.
-- **Form**: fields Name, Email, Phone number, Message; consent checkbox required; captcha; "Send message" button. Submit with `fetch`, no page reload. Show the exact success / error strings from `copy.md` in an `aria-live="polite"` region. Use native validation (`required`, `type="email"`, `type="tel"`), each input with a visible `<label>`.
+- **Config**: `CAPTIENCE_CONFIG.contact` in `js/config.js`. A value starting with `REPLACE_WITH_` counts as not configured, and so does a Calendly URL that isn't `https://*.calendly.com` or a Formspree endpoint that isn't `https://formspree.io/f/<id>`. Each unconfigured service shows its "not configured yet" note (in `index.html`, `data-config-note`) instead of a widget.
+- **Secrets**: only the public Turnstile SITE key goes in the code. The Turnstile SECRET key goes in the Formspree dashboard (form settings → CAPTCHA → Cloudflare Turnstile), where Formspree verifies each `cf-turnstile-response` token. Never commit a secret key.
+- **Calendly**: inline embed via Calendly's `widget.js` (`Calendly.initInlineWidget`), loaded only when Contact comes within 600px of view. It shows the visitor's timezone automatically. The calendar in `04-contact.png` (including the Menlo weekday labels) is Calendly's own UI in an iframe, so our CSS and fonts can't reach it. The embed URL gets `hide_event_type_details=1`, `hide_gdpr_banner=1` and colour parameters (`1b357f` / `ffffff` / `3963ff`), which Calendly applies only on paid plans. Don't rebuild a fake calendar.
+- **Turnstile**: explicit render (`theme: 'dark'`, `compact` when the form is under 320px wide), lazy-loaded like Calendly. Its text is Cloudflare's own, so copy.md's "I'm not a robot" can't be shown in it. Tokens are single-use: the widget is reset after every send.
+- **Form**: `novalidate` with custom inline errors; the message strings live in `data-msg-*` attributes in `index.html` (they're not in copy.md). Required: Name, Email (format checked), Message, consent, and the captcha when configured. Phone is optional but checked if filled (7–15 digits). On submit the first invalid field gets focus. The form posts `FormData` with `fetch` (`Accept: application/json`, 15s timeout) and explicitly includes the Turnstile token. Success resets the form; errors keep the input. The exact success / error strings from `copy.md` (in `data-msg-success` / `data-msg-error`) are shown in a `role="status"` line that receives focus. There's a `_gotcha` honeypot and a fixed `_subject` for Formspree.
 
 ## Still to confirm (don't invent these: leave a clearly marked `TODO` placeholder)
 
-- Calendly scheduling URL
-- Form submission endpoint / service
-- Captcha provider and site key ("I'm not a robot" suggests reCAPTCHA v2 or a lookalike such as hCaptcha / Turnstile)
+- Calendly scheduling URL (`calendlyUrl` placeholder)
+- Formspree endpoint (`formspreeEndpoint` placeholder); Turnstile secret key entered in Formspree
+- Turnstile site key (`turnstileSiteKey` placeholder); add the live domain and `localhost` to the widget's hostnames in Cloudflare
 - Privacy Policy URL
 - LinkedIn and X profile URLs
 - Favicon (the symbol SVG is a likely candidate) and page `<title>` / meta description: not in copy.md
@@ -180,5 +186,5 @@ The screenshots are 2160×1320. The proportions fit a 1440-wide viewport at 1.5�
 - WCAG AA contrast. All tokens above pass on the surfaces they're used on; re-check any new pairing.
 - Visible keyboard focus styles. Everything works by keyboard. Respect `prefers-reduced-motion`.
 - Images get `width`/`height` attributes (534×284) and `loading="lazy"` below the fold.
-- No external requests except Calendly and the captcha/form provider.
+- No external requests except Calendly (assets.calendly.com, calendly.com), Cloudflare Turnstile (challenges.cloudflare.com) and Formspree (formspree.io), each only when configured.
 - To verify, open `index.html` in a browser at 1440×880 and compare each section side by side with its screenshot. Also check 768px and 375px widths.

@@ -90,6 +90,262 @@ const SECTION_ORDER = ['home', 'what-we-do', 'industry-potential', 'contact'];
 
   renderCommunities();
 
+  /* ---- Contact: config ------------------------------------------------ */
+  const contactConfig = config.contact || {};
+
+  // A value counts as configured once it no longer starts with REPLACE_WITH_.
+  function configuredValue(value) {
+    if (typeof value !== 'string') return null;
+    const trimmed = value.trim();
+    return trimmed && !trimmed.startsWith('REPLACE_WITH_') ? trimmed : null;
+  }
+
+  function httpsUrl(value, isAllowed) {
+    if (!value) return null;
+    try {
+      const url = new URL(value);
+      return url.protocol === 'https:' && isAllowed(url) ? url : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  const calendlyRaw = configuredValue(contactConfig.calendlyUrl);
+  const formspreeRaw = configuredValue(contactConfig.formspreeEndpoint);
+  const turnstileKey = configuredValue(contactConfig.turnstileSiteKey);
+
+  const calendlyUrl = httpsUrl(calendlyRaw,
+    (u) => u.hostname === 'calendly.com' || u.hostname.endsWith('.calendly.com'));
+  const formspreeUrl = httpsUrl(formspreeRaw,
+    (u) => u.hostname === 'formspree.io' && /^\/f\/[\w-]+\/?$/.test(u.pathname));
+
+  if (calendlyRaw && !calendlyUrl) console.warn('config.js: calendlyUrl must be an https://calendly.com/… link.');
+  if (formspreeRaw && !formspreeUrl) console.warn('config.js: formspreeEndpoint must look like https://formspree.io/f/your-form-id.');
+  if (turnstileKey && turnstileKey.length > 30) {
+    console.warn('config.js: turnstileSiteKey is unusually long. Check it is the public SITE key, not the secret key.');
+  }
+
+  function showNote(name, attribute = 'data-config-note') {
+    const note = document.querySelector(`[${attribute}="${name}"]`);
+    if (note) note.hidden = false;
+  }
+
+  function loadScript(src) {
+    return new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = src;
+      script.async = true;
+      script.onload = resolve;
+      script.onerror = reject;
+      document.head.appendChild(script);
+    });
+  }
+
+  // Third-party widgets load only when Contact is getting close to view.
+  function whenNear(el, callback) {
+    if (!('IntersectionObserver' in window)) {
+      callback();
+      return;
+    }
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) {
+        io.disconnect();
+        callback();
+      }
+    }, { rootMargin: '600px 0px' });
+    io.observe(el);
+  }
+
+  /* ---- Contact: Calendly inline embed --------------------------------- */
+  const bookingEl = document.querySelector('[data-calendly]');
+
+  if (bookingEl) {
+    if (!calendlyUrl) {
+      bookingEl.hidden = true;
+      showNote('calendly');
+    } else {
+      // Colours match the design tokens (Calendly applies them on paid plans only).
+      const embedUrl = new URL(calendlyUrl.href);
+      const params = {
+        hide_event_type_details: '1',
+        hide_gdpr_banner: '1',
+        background_color: '1b357f',
+        text_color: 'ffffff',
+        primary_color: '3963ff'
+      };
+      Object.entries(params).forEach(([key, value]) => {
+        if (!embedUrl.searchParams.has(key)) embedUrl.searchParams.set(key, value);
+      });
+
+      bookingEl.classList.add('is-active');
+      whenNear(bookingEl, () => {
+        loadScript('https://assets.calendly.com/assets/external/widget.js')
+          .then(() => window.Calendly.initInlineWidget({ url: embedUrl.href, parentElement: bookingEl }))
+          .catch(() => {
+            bookingEl.hidden = true;
+            showNote('calendly', 'data-load-error');
+          });
+      });
+    }
+  }
+
+  /* ---- Contact: form + Turnstile -------------------------------------- */
+  const form = document.querySelector('[data-contact-form]');
+
+  if (form) {
+    const status = form.querySelector('[data-form-status]');
+    const submit = form.querySelector('.contact-form__submit');
+    const inputs = Array.from(form.querySelectorAll('.field__input, .consent__box'));
+    const captcha = form.querySelector('.captcha');
+    const captchaWidget = captcha.querySelector('[data-turnstile]');
+    const captchaError = captcha.querySelector('.field__error');
+    const formspreeNote = document.querySelector('[data-config-note="formspree"]');
+
+    const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+    let attempted = false;
+    let captchaToken = null;
+    let turnstileWidgetId = null;
+
+    if (!formspreeUrl) showNote('formspree');
+    else form.action = formspreeUrl.href;
+
+    /* Turnstile */
+    function setCaptchaError(message) {
+      captchaError.textContent = message;
+      captchaError.hidden = !message;
+    }
+
+    if (!turnstileKey) {
+      captchaWidget.hidden = true;
+      showNote('turnstile');
+    } else {
+      whenNear(form, () => {
+        window.captienceTurnstileReady = () => {
+          turnstileWidgetId = window.turnstile.render(captchaWidget, {
+            sitekey: turnstileKey,
+            theme: 'dark',
+            size: form.clientWidth < 320 ? 'compact' : 'normal',
+            callback: (token) => {
+              captchaToken = token;
+              setCaptchaError('');
+            },
+            'expired-callback': () => { captchaToken = null; },
+            'error-callback': () => { captchaToken = null; }
+          });
+        };
+        loadScript('https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=captienceTurnstileReady')
+          .catch(() => setCaptchaError(captcha.dataset.msgLoadError));
+      });
+    }
+
+    /* Validation (messages live in data-msg-* attributes in index.html) */
+    function validate(el) {
+      if (el.type === 'checkbox') return el.required && !el.checked ? el.dataset.msgRequired : '';
+
+      const value = el.value.trim();
+      if (!value) return el.required ? el.dataset.msgRequired : '';
+      if (el.type === 'email' && !EMAIL_RE.test(value)) return el.dataset.msgInvalid;
+      if (el.type === 'tel') {
+        const digits = value.replace(/\D/g, '');
+        if (!/^[+\d\s().-]+$/.test(value) || digits.length < 7 || digits.length > 15) return el.dataset.msgInvalid;
+      }
+      return '';
+    }
+
+    function setFieldError(el, message) {
+      const error = document.getElementById(el.getAttribute('aria-describedby'));
+      error.textContent = message;
+      error.hidden = !message;
+      if (message) el.setAttribute('aria-invalid', 'true');
+      else el.removeAttribute('aria-invalid');
+    }
+
+    inputs.forEach((el) => {
+      // Re-check as people fix things, once they've tried to send or a field is flagged.
+      el.addEventListener(el.type === 'checkbox' ? 'change' : 'input', () => {
+        if (attempted || el.hasAttribute('aria-invalid')) setFieldError(el, validate(el));
+      });
+      // Catch a mistyped email or phone number as soon as they leave the field.
+      if (el.type !== 'checkbox') {
+        el.addEventListener('blur', () => {
+          if (el.value.trim()) setFieldError(el, validate(el));
+        });
+      }
+    });
+
+    function setStatus(kind, message) {
+      status.textContent = message;
+      status.classList.toggle('is-success', kind === 'success');
+      status.classList.toggle('is-error', kind === 'error');
+    }
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      attempted = true;
+      setStatus('', '');
+
+      let firstInvalid = null;
+      inputs.forEach((el) => {
+        const message = validate(el);
+        setFieldError(el, message);
+        if (message && !firstInvalid) firstInvalid = el;
+      });
+
+      const captchaMissing = Boolean(turnstileKey) && !captchaToken;
+      setCaptchaError(captchaMissing ? captcha.dataset.msgRequired : '');
+
+      if (firstInvalid) {
+        firstInvalid.focus();
+        return;
+      }
+      if (captchaMissing) {
+        captcha.scrollIntoView({ block: 'center', behavior: prefersReducedMotion.matches ? 'auto' : 'smooth' });
+        return;
+      }
+      if (!formspreeUrl) {
+        setStatus('error', formspreeNote ? formspreeNote.textContent : '');
+        status.focus();
+        return;
+      }
+
+      const data = new FormData(form);
+      if (captchaToken) data.set('cf-turnstile-response', captchaToken);
+
+      submit.disabled = true;
+      form.setAttribute('aria-busy', 'true');
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 15000);
+
+      try {
+        const response = await fetch(formspreeUrl.href, {
+          method: 'POST',
+          body: data,
+          headers: { Accept: 'application/json' },
+          signal: controller.signal
+        });
+        if (!response.ok) throw new Error(`Formspree responded with ${response.status}`);
+
+        form.reset();
+        attempted = false;
+        inputs.forEach((el) => setFieldError(el, ''));
+        setStatus('success', status.dataset.msgSuccess);
+      } catch (error) {
+        console.error('Contact form:', error);
+        setStatus('error', status.dataset.msgError);
+      } finally {
+        clearTimeout(timeout);
+        submit.disabled = false;
+        form.removeAttribute('aria-busy');
+        // A Turnstile token works once, so get a fresh one for the next send.
+        if (turnstileWidgetId !== null && window.turnstile) {
+          window.turnstile.reset(turnstileWidgetId);
+          captchaToken = null;
+        }
+        status.focus();
+      }
+    });
+  }
+
   /* ---- Mobile menu ---------------------------------------------------- */
   const mobileQuery = window.matchMedia('(max-width: 760px)');
 

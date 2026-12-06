@@ -11,6 +11,27 @@ window.CAPTIENCE_CONFIG = {
     privacy: '/privacy.html'               // TODO: page doesn't exist yet
   },
 
+  /* Contact section services. Anything still starting with "REPLACE_WITH_"
+     counts as not configured: that card then shows a "not configured yet"
+     note instead of loading the widget.
+
+     NEVER put a secret key here. This file is public. The Turnstile SECRET key
+     belongs only in the Formspree dashboard (form settings → CAPTCHA →
+     Cloudflare Turnstile), where Formspree uses it to verify each submission. */
+  contact: {
+    // TODO: your Calendly event link, e.g. 'https://calendly.com/your-name/30min'
+    calendlyUrl: 'REPLACE_WITH_CALENDLY_URL',
+
+    // TODO: your Formspree form endpoint, e.g. 'https://formspree.io/f/abcdwxyz'
+    formspreeEndpoint: 'REPLACE_WITH_FORMSPREE_ENDPOINT',
+
+    // TODO: your Cloudflare Turnstile SITE key (public, safe to publish).
+    // Add your domain (and 'localhost' for local testing) to the widget's
+    // hostnames in Cloudflare. Cloudflare's always-pass test site key
+    // '1x00000000000000000000AA' works anywhere for trying the form out.
+    turnstileSiteKey: 'REPLACE_WITH_TURNSTILE_SITE_KEY'
+  },
+
   /* Industry potential cards, in display order.
      - members: the member count exactly as Skool shows it, written as a plain
        number (Skool's "27.9k" is 27900). It's displayed the way Skool shows it
